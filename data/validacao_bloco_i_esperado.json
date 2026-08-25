@@ -1,0 +1,84 @@
+{
+  "versao": "bloco-i-referencia-1",
+  "observacao": "Valores transcritos visualmente das três DOs sintéticas usadas na validação.",
+  "documentos": [
+    {
+      "id": "do_teste_1",
+      "arquivo": "DO- Teste 1.pdf",
+      "sha256": "86c97820bd22d4b0c6f74f039e6195cccad481f6bf1163be3e9775d314d927d8",
+      "resultadoArquivo": "resultado_1.json",
+      "esperado": {
+        "tipoObito": "não fetal",
+        "dataObito": "21/08/2026",
+        "horaObito": "15:27",
+        "cartaoSus": "700821385000000",
+        "naturalidade": "Varzedo Bahia",
+        "nomeFalecido": "Laurentino Feliciano Cerqueira",
+        "nomePai": "Jederson Cerqueira Lopes",
+        "nomeMae": "Pancrácia Feliciana Lopes Santos",
+        "dataNascimento": "28/02/1958",
+        "idade": 68,
+        "sexo": "masculino",
+        "racaCor": "parda",
+        "situacaoConjugal": "casado",
+        "escolaridade": "sem escolaridade",
+        "ocupacaoHabitual": {
+          "texto": "Lavrador",
+          "codigoCboPreenchido": "227021"
+        }
+      }
+    },
+    {
+      "id": "do_teste_2",
+      "arquivo": "DO- Teste 2.pdf",
+      "sha256": "9fa573d48783d2ed8e87227b3be71010e7cecb90f4fde31ab89f1402008ecd73",
+      "resultadoArquivo": "resultado_2.json",
+      "esperado": {
+        "tipoObito": "não fetal",
+        "dataObito": "23/08/2013",
+        "horaObito": "15:00",
+        "cartaoSus": "790021120311102",
+        "naturalidade": "Várzea",
+        "nomeFalecido": "Maria Joana Santos",
+        "nomePai": "Sebastião José Santos",
+        "nomeMae": "Maria Lúcia Santos",
+        "dataNascimento": "20/05/1983",
+        "idade": 43,
+        "sexo": "feminino",
+        "racaCor": "branca",
+        "situacaoConjugal": "solteiro",
+        "escolaridade": "superior incompleto",
+        "ocupacaoHabitual": {
+          "texto": "Desempregada",
+          "codigoCboPreenchido": null
+        }
+      }
+    },
+    {
+      "id": "do_teste_3",
+      "arquivo": "DO- Teste 3.pdf",
+      "sha256": "884cf5c65af667bf39c05f32499e506bf6c42ee428ed85952fa475cf87c83eff",
+      "resultadoArquivo": "resultado_3.json",
+      "esperado": {
+        "tipoObito": "não fetal",
+        "dataObito": "04/02/2019",
+        "horaObito": "17h",
+        "cartaoSus": "112017744221001",
+        "naturalidade": "Valença BA",
+        "nomeFalecido": "Antônio José da Silva",
+        "nomePai": "Fernando J",
+        "nomeMae": "Maria Aparecida Silva",
+        "dataNascimento": "03/01/1983",
+        "idade": 43,
+        "sexo": "masculino",
+        "racaCor": "preta",
+        "situacaoConjugal": "solteiro",
+        "escolaridade": null,
+        "ocupacaoHabitual": {
+          "texto": "Lavrador",
+          "codigoCboPreenchido": null
+        }
+      }
+    }
+  ]
+}

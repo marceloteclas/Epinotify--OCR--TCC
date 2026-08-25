@@ -1,0 +1,644 @@
+{
+  "geradoEm": "2026-08-24T09:07:21.837990-03:00",
+  "referencia": "bloco-i-referencia-1",
+  "versaoPipeline": "bloco-i-v6",
+  "resumo": {
+    "totalVerificacoes": 45,
+    "aceitos": 23,
+    "divergentes": 22,
+    "taxaAcerto": 0.5111,
+    "falsosAutomaticos": 0,
+    "errosExecucao": 0,
+    "porCampo": {
+      "tipoObito": {
+        "total": 3,
+        "aceitos": 3,
+        "falsosAutomaticos": 0,
+        "taxaAcerto": 1.0
+      },
+      "dataObito": {
+        "total": 3,
+        "aceitos": 3,
+        "falsosAutomaticos": 0,
+        "taxaAcerto": 1.0
+      },
+      "horaObito": {
+        "total": 3,
+        "aceitos": 2,
+        "falsosAutomaticos": 0,
+        "taxaAcerto": 0.6667
+      },
+      "cartaoSus": {
+        "total": 3,
+        "aceitos": 0,
+        "falsosAutomaticos": 0,
+        "taxaAcerto": 0.0
+      },
+      "naturalidade": {
+        "total": 3,
+        "aceitos": 0,
+        "falsosAutomaticos": 0,
+        "taxaAcerto": 0.0
+      },
+      "nomeFalecido": {
+        "total": 3,
+        "aceitos": 0,
+        "falsosAutomaticos": 0,
+        "taxaAcerto": 0.0
+      },
+      "nomePai": {
+        "total": 3,
+        "aceitos": 1,
+        "falsosAutomaticos": 0,
+        "taxaAcerto": 0.3333
+      },
+      "nomeMae": {
+        "total": 3,
+        "aceitos": 0,
+        "falsosAutomaticos": 0,
+        "taxaAcerto": 0.0
+      },
+      "dataNascimento": {
+        "total": 3,
+        "aceitos": 0,
+        "falsosAutomaticos": 0,
+        "taxaAcerto": 0.0
+      },
+      "idade": {
+        "total": 3,
+        "aceitos": 1,
+        "falsosAutomaticos": 0,
+        "taxaAcerto": 0.3333
+      },
+      "sexo": {
+        "total": 3,
+        "aceitos": 3,
+        "falsosAutomaticos": 0,
+        "taxaAcerto": 1.0
+      },
+      "racaCor": {
+        "total": 3,
+        "aceitos": 3,
+        "falsosAutomaticos": 0,
+        "taxaAcerto": 1.0
+      },
+      "situacaoConjugal": {
+        "total": 3,
+        "aceitos": 3,
+        "falsosAutomaticos": 0,
+        "taxaAcerto": 1.0
+      },
+      "escolaridade": {
+        "total": 3,
+        "aceitos": 3,
+        "falsosAutomaticos": 0,
+        "taxaAcerto": 1.0
+      },
+      "ocupacaoHabitual": {
+        "total": 3,
+        "aceitos": 1,
+        "falsosAutomaticos": 0,
+        "taxaAcerto": 0.3333
+      }
+    },
+    "criteriosEncerramento": {
+      "taxaMinima": 0.9,
+      "maximoFalsosAutomaticos": 0,
+      "maximoErrosExecucao": 0
+    },
+    "blocoIAprovado": false
+  },
+  "documentos": [
+    {
+      "id": "do_teste_1",
+      "arquivo": "DO- Teste 1.pdf",
+      "tipoFormulario": "do-epidemiologica-a4",
+      "versaoPipeline": "bloco-i-v6",
+      "camposComErro": [],
+      "verificacoes": [
+        {
+          "campo": "tipoObito",
+          "esperado": "não fetal",
+          "observado": "não fetal",
+          "status": "correto",
+          "aceito": true,
+          "similaridade": 1.0,
+          "revisaoInformada": false,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "dataObito",
+          "esperado": "21/08/2026",
+          "observado": "21/08/2026",
+          "status": "correto",
+          "aceito": true,
+          "similaridade": 1.0,
+          "revisaoInformada": false,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "horaObito",
+          "esperado": "15:27",
+          "observado": "15:27",
+          "status": "correto",
+          "aceito": true,
+          "similaridade": 1.0,
+          "revisaoInformada": true,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "cartaoSus",
+          "esperado": "700821385000000",
+          "observado": "700821585020000",
+          "status": "divergente",
+          "aceito": false,
+          "similaridade": 0.8,
+          "revisaoInformada": true,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "naturalidade",
+          "esperado": "Varzedo Bahia",
+          "observado": "Longdon , Edwin",
+          "status": "divergente",
+          "aceito": false,
+          "similaridade": 0.2308,
+          "revisaoInformada": true,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "nomeFalecido",
+          "esperado": "Laurentino Feliciano Cerqueira",
+          "observado": "return television (000-cards",
+          "status": "divergente",
+          "aceito": false,
+          "similaridade": 0.4211,
+          "revisaoInformada": true,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "nomePai",
+          "esperado": "Jederson Cerqueira Lopes",
+          "observado": "JEDERSON CORQUERA LOPES",
+          "status": "aproximado",
+          "aceito": true,
+          "similaridade": 0.9362,
+          "revisaoInformada": true,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "nomeMae",
+          "esperado": "Pancrácia Feliciana Lopes Santos",
+          "observado": "Pancrack ( TEU.CINNA-UPED DANIOS",
+          "status": "divergente",
+          "aceito": false,
+          "similaridade": 0.6774,
+          "revisaoInformada": true,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "dataNascimento",
+          "esperado": "28/02/1958",
+          "observado": null,
+          "status": "não reconhecido",
+          "aceito": false,
+          "similaridade": 0.0,
+          "revisaoInformada": true,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "idade",
+          "esperado": 68,
+          "observado": 68,
+          "status": "correto",
+          "aceito": true,
+          "similaridade": 1.0,
+          "revisaoInformada": true,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "sexo",
+          "esperado": "masculino",
+          "observado": "masculino",
+          "status": "correto",
+          "aceito": true,
+          "similaridade": 1.0,
+          "revisaoInformada": false,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "racaCor",
+          "esperado": "parda",
+          "observado": "parda",
+          "status": "correto",
+          "aceito": true,
+          "similaridade": 1.0,
+          "revisaoInformada": false,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "situacaoConjugal",
+          "esperado": "casado",
+          "observado": "casado",
+          "status": "correto",
+          "aceito": true,
+          "similaridade": 1.0,
+          "revisaoInformada": false,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "escolaridade",
+          "esperado": "sem escolaridade",
+          "observado": "sem escolaridade",
+          "status": "correto",
+          "aceito": true,
+          "similaridade": 1.0,
+          "revisaoInformada": false,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "ocupacaoHabitual",
+          "esperado": {
+            "texto": "Lavrador",
+            "codigoCboPreenchido": "227021"
+          },
+          "observado": {
+            "texto": "Lavrador",
+            "codigoCboPreenchido": "227021"
+          },
+          "status": "correto",
+          "aceito": true,
+          "similaridade": 1.0,
+          "componentes": {
+            "texto": {
+              "status": "correto",
+              "aceito": true,
+              "similaridade": 1.0
+            },
+            "codigoCboPreenchido": {
+              "status": "correto",
+              "aceito": true,
+              "similaridade": 1.0
+            }
+          },
+          "revisaoInformada": true,
+          "falsoAutomatico": false
+        }
+      ]
+    },
+    {
+      "id": "do_teste_2",
+      "arquivo": "DO- Teste 2.pdf",
+      "tipoFormulario": "do-epidemiologica-a4",
+      "versaoPipeline": "bloco-i-v6",
+      "camposComErro": [],
+      "verificacoes": [
+        {
+          "campo": "tipoObito",
+          "esperado": "não fetal",
+          "observado": "não fetal",
+          "status": "correto",
+          "aceito": true,
+          "similaridade": 1.0,
+          "revisaoInformada": true,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "dataObito",
+          "esperado": "23/08/2013",
+          "observado": "23/08/2013",
+          "status": "correto",
+          "aceito": true,
+          "similaridade": 1.0,
+          "revisaoInformada": false,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "horaObito",
+          "esperado": "15:00",
+          "observado": "23:00",
+          "status": "divergente",
+          "aceito": false,
+          "similaridade": 0.6,
+          "revisaoInformada": true,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "cartaoSus",
+          "esperado": "790021120311102",
+          "observado": "780023270313102",
+          "status": "divergente",
+          "aceito": false,
+          "similaridade": 0.7333,
+          "revisaoInformada": true,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "naturalidade",
+          "esperado": "Várzea",
+          "observado": "2006 07",
+          "status": "divergente",
+          "aceito": false,
+          "similaridade": 0.0,
+          "revisaoInformada": true,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "nomeFalecido",
+          "esperado": "Maria Joana Santos",
+          "observado": "Annihilate Secretary - - 2000",
+          "status": "divergente",
+          "aceito": false,
+          "similaridade": 0.1395,
+          "revisaoInformada": true,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "nomePai",
+          "esperado": "Sebastião José Santos",
+          "observado": "systemantists from America",
+          "status": "divergente",
+          "aceito": false,
+          "similaridade": 0.3404,
+          "revisaoInformada": true,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "nomeMae",
+          "esperado": "Maria Lúcia Santos",
+          "observado": "\"I.S RES. \" RECREECOR - The Rue-to Bruzel",
+          "status": "divergente",
+          "aceito": false,
+          "similaridade": 0.1887,
+          "revisaoInformada": true,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "dataNascimento",
+          "esperado": "20/05/1983",
+          "observado": "30/05/1963",
+          "status": "divergente",
+          "aceito": false,
+          "similaridade": 0.8,
+          "revisaoInformada": true,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "idade",
+          "esperado": 43,
+          "observado": 73,
+          "status": "divergente",
+          "aceito": false,
+          "similaridade": 0.5,
+          "revisaoInformada": true,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "sexo",
+          "esperado": "feminino",
+          "observado": "feminino",
+          "status": "correto",
+          "aceito": true,
+          "similaridade": 1.0,
+          "revisaoInformada": false,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "racaCor",
+          "esperado": "branca",
+          "observado": "branca",
+          "status": "correto",
+          "aceito": true,
+          "similaridade": 1.0,
+          "revisaoInformada": false,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "situacaoConjugal",
+          "esperado": "solteiro",
+          "observado": "solteiro",
+          "status": "correto",
+          "aceito": true,
+          "similaridade": 1.0,
+          "revisaoInformada": false,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "escolaridade",
+          "esperado": "superior incompleto",
+          "observado": "superior incompleto",
+          "status": "correto",
+          "aceito": true,
+          "similaridade": 1.0,
+          "revisaoInformada": false,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "ocupacaoHabitual",
+          "esperado": {
+            "texto": "Desempregada",
+            "codigoCboPreenchido": null
+          },
+          "observado": {
+            "texto": "Alfeloeiro",
+            "codigoCboPreenchido": null
+          },
+          "status": "divergente",
+          "aceito": false,
+          "similaridade": 0.2727,
+          "componentes": {
+            "texto": {
+              "status": "divergente",
+              "aceito": false,
+              "similaridade": 0.2727
+            },
+            "codigoCboPreenchido": {
+              "status": "vazio-correto",
+              "aceito": true,
+              "similaridade": 1.0
+            }
+          },
+          "revisaoInformada": true,
+          "falsoAutomatico": false
+        }
+      ]
+    },
+    {
+      "id": "do_teste_3",
+      "arquivo": "DO- Teste 3.pdf",
+      "tipoFormulario": "do-epidemiologica-a4",
+      "versaoPipeline": "bloco-i-v6",
+      "camposComErro": [],
+      "verificacoes": [
+        {
+          "campo": "tipoObito",
+          "esperado": "não fetal",
+          "observado": "não fetal",
+          "status": "correto",
+          "aceito": true,
+          "similaridade": 1.0,
+          "revisaoInformada": false,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "dataObito",
+          "esperado": "04/02/2019",
+          "observado": "04/02/2019",
+          "status": "correto",
+          "aceito": true,
+          "similaridade": 1.0,
+          "revisaoInformada": false,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "horaObito",
+          "esperado": "17h",
+          "observado": "17h",
+          "status": "correto",
+          "aceito": true,
+          "similaridade": 1.0,
+          "revisaoInformada": false,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "cartaoSus",
+          "esperado": "112017744221001",
+          "observado": "112017744221004",
+          "status": "divergente",
+          "aceito": false,
+          "similaridade": 0.9333,
+          "revisaoInformada": true,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "naturalidade",
+          "esperado": "Valença BA",
+          "observado": "# it . It's",
+          "status": "divergente",
+          "aceito": false,
+          "similaridade": 0.1176,
+          "revisaoInformada": true,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "nomeFalecido",
+          "esperado": "Antônio José da Silva",
+          "observado": "a member of the British Parliament of Australia",
+          "status": "divergente",
+          "aceito": false,
+          "similaridade": 0.1765,
+          "revisaoInformada": true,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "nomePai",
+          "esperado": "Fernando J",
+          "observado": "to transformative COVID 19",
+          "status": "divergente",
+          "aceito": false,
+          "similaridade": 0.2778,
+          "revisaoInformada": true,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "nomeMae",
+          "esperado": "Maria Aparecida Silva",
+          "observado": "A BOXO # I'll Right Out - ... , \" SECRET- \" The Greensons are more",
+          "status": "divergente",
+          "aceito": false,
+          "similaridade": 0.2222,
+          "revisaoInformada": true,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "dataNascimento",
+          "esperado": "03/01/1983",
+          "observado": null,
+          "status": "não reconhecido",
+          "aceito": false,
+          "similaridade": 0.0,
+          "revisaoInformada": true,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "idade",
+          "esperado": 43,
+          "observado": 17,
+          "status": "divergente",
+          "aceito": false,
+          "similaridade": 0.0,
+          "revisaoInformada": true,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "sexo",
+          "esperado": "masculino",
+          "observado": "masculino",
+          "status": "correto",
+          "aceito": true,
+          "similaridade": 1.0,
+          "revisaoInformada": false,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "racaCor",
+          "esperado": "preta",
+          "observado": "preta",
+          "status": "correto",
+          "aceito": true,
+          "similaridade": 1.0,
+          "revisaoInformada": false,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "situacaoConjugal",
+          "esperado": "solteiro",
+          "observado": "solteiro",
+          "status": "correto",
+          "aceito": true,
+          "similaridade": 1.0,
+          "revisaoInformada": false,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "escolaridade",
+          "esperado": null,
+          "observado": null,
+          "status": "vazio-correto",
+          "aceito": true,
+          "similaridade": 1.0,
+          "revisaoInformada": true,
+          "falsoAutomatico": false
+        },
+        {
+          "campo": "ocupacaoHabitual",
+          "esperado": {
+            "texto": "Lavrador",
+            "codigoCboPreenchido": null
+          },
+          "observado": {
+            "texto": "Curtidor de couro",
+            "codigoCboPreenchido": null
+          },
+          "status": "divergente",
+          "aceito": false,
+          "similaridade": 0.32,
+          "componentes": {
+            "texto": {
+              "status": "divergente",
+              "aceito": false,
+              "similaridade": 0.32
+            },
+            "codigoCboPreenchido": {
+              "status": "vazio-correto",
+              "aceito": true,
+              "similaridade": 1.0
+            }
+          },
+          "revisaoInformada": true,
+          "falsoAutomatico": false
+        }
+      ]
+    }
+  ]
+}
