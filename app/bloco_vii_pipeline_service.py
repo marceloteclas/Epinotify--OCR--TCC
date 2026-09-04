@@ -90,6 +90,24 @@ def _reconhecer_marcacao(
             ),
         }
 
+    # Neste bloco, as bordas e os números impressos são especialmente
+    # próximos das caixas. Nas DOs digitalizadas em cores, só promovemos uma
+    # opção quando há tinta manuscrita dentro de alguma caixa. Isso impede
+    # que "Não", "Hospital" ou "Domicílio" surjam em campos vazios apenas
+    # por causa do formulário impresso.
+    maior_tinta_colorida = max(
+        (
+            opcao.get("pontuacaoTintaColorida", 0.0)
+            for opcao in resultado["opcoes"]
+        ),
+        default=0.0,
+    )
+
+    if maior_tinta_colorida < 0.04:
+        vazio = _resultado_vazio(metodo)
+        vazio["opcoes"] = resultado["opcoes"]
+        return vazio
+
     cinza = cv2.cvtColor(campo, cv2.COLOR_BGR2GRAY)
     mascara = cv2.threshold(
         cinza,
@@ -222,15 +240,14 @@ def _aplicabilidade(resultados: dict) -> dict:
 
 def _resolver_fonte_indeterminada(resultados: dict) -> None:
     fonte = resultados.get("fonteInformacao", {})
-    if not fonte.get("deteccaoIndeterminada"):
-        return
-
     outras_marcacoes = [
         campo
         for campo in CAMPOS_MARCACAO - {"fonteInformacao"}
         if resultados.get(campo, {}).get("campoVazio") is False
     ]
     if outras_marcacoes:
+        if not fonte.get("deteccaoIndeterminada"):
+            return
         fonte["motivoRevisao"] = (
             "O Bloco VII possui outras marcações, mas a opção da fonte "
             "da informação deve ser confirmada visualmente."
@@ -273,8 +290,10 @@ def extrair_resultado_campo_bloco_vii(
     }
 
 
-def extrair_bloco_vii(conteudo: bytes, tipo_arquivo: str) -> dict:
-    imagem, metadados = alinhar_documento(conteudo, tipo_arquivo)
+def extrair_bloco_vii_imagem(
+    imagem: np.ndarray,
+    metadados: dict,
+) -> dict:
     tipo_formulario = metadados["tipoFormulario"]
     recortes = _recortar_campos(imagem, tipo_formulario)
     resultados = {
@@ -322,3 +341,8 @@ def extrair_bloco_vii(conteudo: bytes, tipo_arquivo: str) -> dict:
             "falsosAutomaticosPossiveis": 0,
         },
     }
+
+
+def extrair_bloco_vii(conteudo: bytes, tipo_arquivo: str) -> dict:
+    imagem, metadados = alinhar_documento(conteudo, tipo_arquivo)
+    return extrair_bloco_vii_imagem(imagem, metadados)

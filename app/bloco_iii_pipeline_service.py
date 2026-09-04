@@ -148,14 +148,10 @@ def extrair_resultado_campo_bloco_iii(
     }
 
 
-def extrair_bloco_iii(
-    conteudo: bytes,
-    tipo_arquivo: str,
+def extrair_bloco_iii_imagem(
+    imagem: np.ndarray,
+    metadados: dict,
 ) -> dict:
-    imagem, metadados = alinhar_documento(
-        conteudo,
-        tipo_arquivo,
-    )
     tipo_formulario = metadados["tipoFormulario"]
     campos = listar_campos_bloco(
         tipo_formulario,
@@ -212,3 +208,17 @@ def extrair_bloco_iii(
             "falsosAutomaticosPossiveis": 0,
         },
     }
+
+
+def extrair_bloco_iii(
+    conteudo: bytes,
+    tipo_arquivo: str,
+) -> dict:
+    imagem, metadados = alinhar_documento(
+        conteudo,
+        tipo_arquivo,
+    )
+    return extrair_bloco_iii_imagem(
+        imagem,
+        metadados,
+    )

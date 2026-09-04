@@ -1,0 +1,15 @@
+{
+  "documentos": [
+    {
+      "arquivo": "C:/caminho/DO-avaliacao-01.pdf",
+      "campos": {
+        "I.tipoObito": "não fetal",
+        "I.dataObito": "21/08/2026",
+        "I.horaObito": "15:27",
+        "I.nomeFalecido": "NOME INFORMADO NO GABARITO",
+        "II.municipioResidencia": "MUNICÍPIO INFORMADO NO GABARITO",
+        "III.localOcorrenciaObito": "domicílio"
+      }
+    }
+  ]
+}

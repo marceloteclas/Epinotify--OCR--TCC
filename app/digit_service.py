@@ -429,9 +429,18 @@ def classificar_digitos_por_componentes(
             cv2.CC_STAT_AREA,
         ]
 
+        artefato_lateral = (
+            w <= max(2, round(largura * 0.025))
+            and h >= altura * 0.35
+            and (
+                x <= largura * 0.03
+                or x + w >= largura * 0.97
+            )
+        )
         componente_valido = (
             area >= 8
             and h >= altura * 0.20
+            and not artefato_lateral
         )
 
         if componente_valido:
@@ -444,6 +453,74 @@ def classificar_digitos_por_componentes(
                     "area": int(area),
                 }
             )
+
+    # Dois algarismos manuscritos podem se tocar e formar um único
+    # componente. Divide o componente mais largo no vale vertical da
+    # tinta até recuperar a quantidade esperada de posições.
+    while len(componentes) < quantidade_esperada and componentes:
+        larguras = sorted(
+            componente["w"]
+            for componente in componentes
+        )
+        largura_mediana = larguras[len(larguras) // 2]
+        indice_largo = max(
+            range(len(componentes)),
+            key=lambda indice: componentes[indice]["w"],
+        )
+        componente = componentes[indice_largo]
+
+        if componente["w"] < max(12, largura_mediana * 1.35):
+            break
+
+        x = componente["x"]
+        y = componente["y"]
+        w = componente["w"]
+        h = componente["h"]
+        regiao = binaria[y:y + h, x:x + w]
+        projecao = np.count_nonzero(regiao, axis=0)
+        inicio_busca = max(2, round(w * 0.30))
+        fim_busca = min(w - 2, round(w * 0.70) + 1)
+
+        if fim_busca <= inicio_busca:
+            break
+
+        corte = inicio_busca + int(
+            np.argmin(projecao[inicio_busca:fim_busca])
+        )
+        partes = []
+
+        for deslocamento, largura_parte in (
+            (0, corte),
+            (corte, w - corte),
+        ):
+            parte = regiao[
+                :,
+                deslocamento:deslocamento + largura_parte,
+            ]
+            pontos = np.where(parte > 0)
+
+            if pontos[0].size == 0:
+                continue
+
+            parte_x = x + deslocamento + int(pontos[1].min())
+            parte_y = y + int(pontos[0].min())
+            parte_w = int(pontos[1].max() - pontos[1].min() + 1)
+            parte_h = int(pontos[0].max() - pontos[0].min() + 1)
+            partes.append(
+                {
+                    "x": parte_x,
+                    "y": parte_y,
+                    "w": parte_w,
+                    "h": parte_h,
+                    "area": int(pontos[0].size),
+                }
+            )
+
+        if len(partes) != 2:
+            break
+
+        componentes.pop(indice_largo)
+        componentes.extend(partes)
 
     if len(componentes) < quantidade_esperada:
         raise ValueError(

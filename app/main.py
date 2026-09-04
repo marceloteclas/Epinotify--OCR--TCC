@@ -1,6 +1,7 @@
 import pytesseract
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import Response
+from starlette.concurrency import run_in_threadpool
 from app.alinhamento_service import (
     gerar_previsualizacao_documento_alinhado,
 )
@@ -69,6 +70,9 @@ from app.bloco_viii_pipeline_service import (
 from app.bloco_ix_pipeline_service import (
     extrair_bloco_ix,
     extrair_resultado_campo_bloco_ix,
+)
+from app.declaracao_obito_pipeline_service import (
+    extrair_declaracao_obito,
 )
 from app.htr_service import (
     gerar_previsualizacao_entrada_htr,
@@ -1720,6 +1724,33 @@ async def processar(arquivo: UploadFile = File(...)):
             status_code=500,
             detail=(
                 "Erro durante o processamento OCR: "
+                + str(exception)
+            ),
+        )
+
+
+@app.post("/extrair/declaracao-obito")
+async def extrair_dados_declaracao_obito(
+    arquivo: UploadFile = File(...),
+):
+    conteudo = await validar_upload(arquivo)
+
+    try:
+        return await run_in_threadpool(
+            extrair_declaracao_obito,
+            conteudo,
+            arquivo.content_type,
+        )
+    except ValueError as exception:
+        raise HTTPException(
+            status_code=400,
+            detail=str(exception),
+        )
+    except Exception as exception:
+        raise HTTPException(
+            status_code=500,
+            detail=(
+                "Erro ao extrair a Declaração de Óbito: "
                 + str(exception)
             ),
         )

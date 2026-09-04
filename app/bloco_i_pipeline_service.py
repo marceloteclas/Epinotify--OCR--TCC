@@ -110,6 +110,9 @@ CONFIGURACOES_CAIXAS = {
         ],
     },
     "sexo": {
+        "limiteTintaColorida": 0.20,
+        "limiteSugestaoSemCor": 0.80,
+        "limiteAutomaticoSemCor": 0.85,
         "colunas": [
             {
                 "faixaX": (0.04, 0.20),
@@ -122,9 +125,17 @@ CONFIGURACOES_CAIXAS = {
         ],
     },
     "racaCor": {
+        "limiteTintaColorida": 0.20,
+        "limiteSugestaoSemCor": 0.80,
+        "limiteAutomaticoSemCor": 0.85,
+        # A coluna esquerda possui três caixas e funciona como referência
+        # vertical para reconstruir a coluna direita quando o X manuscrito
+        # rompe o contorno de uma das caixas.
+        "colunaReferencia": 0,
         "colunas": [
             {
                 "faixaX": (0.015, 0.145),
+                "centroX": 0.065,
                 "opcoes": [
                     ("branca", 1),
                     ("preta", 2),
@@ -133,6 +144,7 @@ CONFIGURACOES_CAIXAS = {
             },
             {
                 "faixaX": (0.45, 0.64),
+                "centroX": 0.530,
                 "opcoes": [
                     ("parda", 4),
                     ("indígena", 5),
@@ -141,12 +153,16 @@ CONFIGURACOES_CAIXAS = {
         ],
     },
     "situacaoConjugal": {
+        "limiteTintaColorida": 0.20,
+        "limiteSugestaoSemCor": 0.80,
+        "limiteAutomaticoSemCor": 0.85,
         # A coluna direita costuma permanecer sem marcações e fornece
         # uma referência estável para as três linhas da coluna esquerda.
         "colunaReferencia": 1,
         "colunas": [
             {
                 "faixaX": (0.035, 0.10),
+                "centroX": 0.065,
                 "opcoes": [
                     ("solteiro", 1),
                     ("casado", 2),
@@ -155,6 +171,7 @@ CONFIGURACOES_CAIXAS = {
             },
             {
                 "faixaX": (0.39, 0.51),
+                "centroX": 0.435,
                 "opcoes": [
                     (
                         "separado judicialmente/divorciado",
@@ -167,9 +184,18 @@ CONFIGURACOES_CAIXAS = {
         ],
     },
     "escolaridade": {
+        "limiteTintaColorida": 0.20,
+        "limiteSugestaoSemCor": 0.80,
+        "limiteAutomaticoSemCor": 0.85,
+        # As caixas desta faixa sofrem mais interferência dos rótulos e
+        # linhas do formulário. Leituras intermediárias ficam como sugestão,
+        # mas somente uma marca muito nítida pode virar valor automático.
+        "limiteSugestao": 0.30,
+        "limiteAutomatico": 0.42,
         "colunas": [
             {
                 "faixaX": (0.02, 0.13),
+                "centroX": 0.060,
                 "opcoes": [
                     ("sem escolaridade", 0),
                     ("fundamental I (1ª a 4ª série)", 1),
@@ -178,6 +204,7 @@ CONFIGURACOES_CAIXAS = {
             },
             {
                 "faixaX": (0.42, 0.58),
+                "centroX": 0.500,
                 "opcoes": [
                     ("médio (antigo 2º grau)", 3),
                     ("superior incompleto", 4),
@@ -186,6 +213,8 @@ CONFIGURACOES_CAIXAS = {
             },
             {
                 "faixaX": (0.74, 0.90),
+                "centroX": 0.820,
+                "permitirAusente": True,
                 "opcoes": [
                     ("ignorado", 9),
                 ],
@@ -193,6 +222,8 @@ CONFIGURACOES_CAIXAS = {
         ],
     },
     "escolaridadeMae": {
+        "limiteSugestao": 0.30,
+        "limiteAutomatico": 0.42,
         "colunas": [
             {
                 "faixaX": (0.02, 0.13),
@@ -219,6 +250,11 @@ CONFIGURACOES_CAIXAS = {
         ],
     },
     "tipoGravidez": {
+        # O Bloco IV é condicional. Ruído e linhas impressas não podem
+        # transformar uma ficha adulta em gravidez dupla, por exemplo.
+        "limiteSugestao": 0.30,
+        "limiteAutomatico": 0.42,
+        "diferencaMinima": 0.12,
         "colunas": [
             {
                 "faixaX": (0.08, 0.30),
@@ -232,6 +268,9 @@ CONFIGURACOES_CAIXAS = {
         ],
     },
     "tipoParto": {
+        "limiteSugestao": 0.30,
+        "limiteAutomatico": 0.42,
+        "diferencaMinima": 0.12,
         "colunas": [
             {
                 "faixaX": (0.08, 0.32),
@@ -287,23 +326,60 @@ CONFIGURACOES_CAIXAS = {
         ],
     },
     "assistenciaMedica": {
-        "caixasFixas": [
-            ("sim", 1, (0.090, 0.66, 0.165, 0.83)),
-            ("não", 2, (0.410, 0.66, 0.485, 0.83)),
-            ("ignorado", 9, (0.710, 0.66, 0.785, 0.83)),
+        "ladoMinimoAbsoluto": 7,
+        "ladoMinimoRelativo": 0.07,
+        "colunaReferencia": 2,
+        "colunas": [
+            {
+                "faixaX": (0.08, 0.22),
+                "centroX": 0.135,
+                "opcoes": [("sim", 1)],
+            },
+            {
+                "faixaX": (0.32, 0.48),
+                "centroX": 0.380,
+                "opcoes": [("não", 2)],
+            },
+            {
+                "faixaX": (0.56, 0.70),
+                "centroX": 0.620,
+                "opcoes": [("ignorado", 9)],
+            },
         ],
     },
     "necropsia": {
-        "caixasFixas": [
-            ("sim", 1, (0.095, 0.60, 0.180, 0.78)),
-            ("não", 2, (0.420, 0.60, 0.505, 0.78)),
-            ("ignorado", 9, (0.745, 0.60, 0.830, 0.78)),
+        "ladoMinimoAbsoluto": 7,
+        "ladoMinimoRelativo": 0.07,
+        "colunaReferencia": 0,
+        "colunas": [
+            {
+                "faixaX": (0.00, 0.15),
+                "centroX": 0.045,
+                "opcoes": [("sim", 1)],
+            },
+            {
+                "faixaX": (0.22, 0.43),
+                "centroX": 0.315,
+                "opcoes": [("não", 2)],
+            },
+            {
+                "faixaX": (0.52, 0.75),
+                "centroX": 0.630,
+                "opcoes": [("ignorado", 9)],
+            },
         ],
     },
     "obitoAtestadoPorMedico": {
+        "colunaReferencia": 0,
+        "ladoMinimoAbsoluto": 7,
+        "ladoMinimoRelativo": 0.07,
+        "proporcaoMinima": 0.50,
         "colunas": [
             {
-                "faixaX": (0.02, 0.30),
+                "faixaX": (0.04, 0.18),
+                "centroX": 0.090,
+                "espacamentoRelativo": 0.23,
+                "ancorarReferenciaInicio": True,
                 "opcoes": [
                     ("assistente", 1),
                     ("substituto", 2),
@@ -311,7 +387,8 @@ CONFIGURACOES_CAIXAS = {
                 ],
             },
             {
-                "faixaX": (0.48, 0.82),
+                "faixaX": (0.55, 0.72),
+                "centroX": 0.610,
                 "opcoes": [
                     ("SVO", 4),
                     ("outro", 5),
@@ -437,16 +514,20 @@ def _reconhecer_tipo_obito(
     # Mede o interior das duas caixas, sem depender da cor da
     # caneta. Isso atende tinta azul, preta e digitalizações em
     # tons de cinza, além de excluir os rótulos à direita.
-    x1 = int(largura * 0.137)
-    x2 = int(largura * 0.212)
+    # O recorte inclui, à esquerda, o número impresso de cada opção.
+    # As coordenadas antigas mediam esse número em vez do interior das
+    # caixas. A faixa abaixo acompanha as caixas após o alinhamento
+    # canônico compartilhado pelas duas versões da DO.
+    x1 = int(largura * 0.300)
+    x2 = int(largura * 0.400)
     regioes = {
         "fetal": (
-            int(altura * 0.356),
-            int(altura * 0.481),
+            int(altura * 0.535),
+            int(altura * 0.650),
         ),
         "naoFetal": (
-            int(altura * 0.587),
-            int(altura * 0.712),
+            int(altura * 0.795),
+            int(altura * 0.930),
         ),
     }
     pontuacoes = {}
@@ -468,8 +549,8 @@ def _reconhecer_tipo_obito(
     segunda_maior = ordenadas[1][1]
     diferenca = maior - segunda_maior
     marcada = (
-        maior >= 0.24
-        and diferenca >= 0.025
+        maior >= 0.18
+        and diferenca >= 0.08
     )
     confianca = 0.0
 
@@ -547,6 +628,19 @@ def _localizar_caixas_opcoes(
         255,
         cv2.THRESH_BINARY_INV,
     )[1]
+    azul, verde, vermelho = cv2.split(
+        campo.astype(np.int16)
+    )
+    mascara_colorida = (
+        (
+            (azul - verde >= 12)
+            & (azul - vermelho >= 12)
+        )
+        | (
+            (vermelho - verde >= 12)
+            & (vermelho - azul >= 12)
+        )
+    ).astype(np.uint8) * 255
     linhas_horizontais = cv2.morphologyEx(
         mascara,
         cv2.MORPH_OPEN,
@@ -601,7 +695,16 @@ def _localizar_caixas_opcoes(
         cv2.RETR_LIST,
         cv2.CHAIN_APPROX_SIMPLE,
     )
-    lado_minimo = max(13, int(altura * 0.14))
+    lado_minimo = max(
+        configuracao.get("ladoMinimoAbsoluto", 13),
+        int(
+            altura
+            * configuracao.get(
+                "ladoMinimoRelativo",
+                0.14,
+            )
+        ),
+    )
     lado_maximo = max(
         lado_minimo + 1,
         int(
@@ -623,11 +726,19 @@ def _localizar_caixas_opcoes(
         if not (
             lado_minimo <= caixa_largura <= lado_maximo
             and lado_minimo <= caixa_altura <= lado_maximo
-            and 0.70 <= proporcao <= 1.45
+            and configuracao.get("proporcaoMinima", 0.70)
+            <= proporcao
+            <= configuracao.get("proporcaoMaxima", 1.45)
         ):
             continue
 
-        if y + caixa_altura / 2 >= limite_inferior:
+        # A linha divisória inferior pode atravessar a última opção em
+        # digitalizações ligeiramente deslocadas. Conservamos uma margem de
+        # uma caixa para não descartar "ignorado" e outras últimas linhas.
+        if (
+            y + caixa_altura / 2
+            >= limite_inferior + lado_maximo
+        ):
             continue
 
         candidatas.append(
@@ -679,6 +790,91 @@ def _localizar_caixas_opcoes(
             :quantidade_referencia
         ]
 
+        if (
+            len(caixas_referencia) > 1
+            and coluna_referencia.get("espacamentoRelativo")
+            and (
+                caixas_referencia[1][1]
+                - caixas_referencia[0][1]
+            )
+            < altura * 0.12
+        ):
+            caixas_referencia = caixas_referencia[:1]
+
+        if (
+            len(caixas_referencia) == 1
+            and quantidade_referencia > 1
+            and coluna_referencia.get("espacamentoRelativo")
+        ):
+            caixa_ref = caixas_referencia[0]
+            espacamento_ref = max(
+                1,
+                int(
+                    round(
+                        altura
+                        * coluna_referencia[
+                            "espacamentoRelativo"
+                        ]
+                    )
+                ),
+            )
+            caixas_referencia = [
+                (
+                    caixa_ref[0],
+                    caixa_ref[1] + indice * espacamento_ref,
+                    caixa_ref[2],
+                    caixa_ref[3],
+                )
+                for indice in range(quantidade_referencia)
+            ]
+
+        if (
+            1 < len(caixas_referencia) < quantidade_referencia
+        ):
+            larguras_ref = [caixa[2] for caixa in caixas_referencia]
+            alturas_ref = [caixa[3] for caixa in caixas_referencia]
+            espacamentos_ref = np.diff(
+                [caixa[1] for caixa in caixas_referencia]
+            )
+            espacamento_ref = max(
+                1,
+                int(round(float(np.median(espacamentos_ref)))),
+            )
+            largura_ref = int(round(float(np.median(larguras_ref))))
+            altura_ref = int(round(float(np.median(alturas_ref))))
+            centro_ref = int(
+                round(
+                    float(
+                        np.median(
+                            [
+                                caixa[0] + caixa[2] / 2
+                                for caixa in caixas_referencia
+                            ]
+                        )
+                    )
+                )
+            )
+            if coluna_referencia.get(
+                "ancorarReferenciaInicio"
+            ):
+                inicio_ref = caixas_referencia[0][1]
+            else:
+                inicio_ref = max(
+                    0,
+                    caixas_referencia[-1][1]
+                    - (quantidade_referencia - 1)
+                    * espacamento_ref,
+                )
+            caixas_referencia = [
+                (
+                    max(0, centro_ref - largura_ref // 2),
+                    inicio_ref + indice * espacamento_ref,
+                    largura_ref,
+                    altura_ref,
+                )
+                for indice in range(quantidade_referencia)
+            ]
+
         if len(caixas_referencia) == quantidade_referencia:
             caixas_referencia_selecionadas = caixas_referencia
             posicoes_y_referencia = [
@@ -715,48 +911,93 @@ def _localizar_caixas_opcoes(
         if (
             posicoes_y_referencia is not None
             and indice_coluna != indice_referencia
-            and quantidade == len(posicoes_y_referencia)
-            and caixas_coluna
         ):
-            largura_media = int(
-                round(
-                    float(
-                        np.median(
-                            [caixa[2] for caixa in caixas_coluna]
+            caixas_base = caixas_coluna or unicas
+
+            if caixas_base:
+                largura_media = int(
+                    round(
+                        float(
+                            np.median(
+                                [caixa[2] for caixa in caixas_base]
+                            )
                         )
                     )
                 )
-            )
-            altura_media = int(
-                round(
-                    float(
-                        np.median(
-                            [caixa[3] for caixa in caixas_coluna]
+                altura_media = int(
+                    round(
+                        float(
+                            np.median(
+                                [caixa[3] for caixa in caixas_base]
+                            )
                         )
                     )
                 )
-            )
-            centro_x = int(
-                round(
-                    float(
-                        np.median(
-                            [
-                                caixa[0] + caixa[2] / 2
-                                for caixa in caixas_coluna
-                            ]
+                centro_x = int(
+                    round(
+                        coluna.get(
+                            "centroX",
+                            float(
+                                np.median(
+                                    [
+                                        caixa[0] + caixa[2] / 2
+                                        for caixa in caixas_base
+                                    ]
+                                )
+                            )
+                            / largura,
                         )
+                        * largura
                     )
                 )
-            )
-            caixas_coluna = [
-                (
-                    max(0, centro_x - largura_media // 2),
-                    y,
-                    largura_media,
-                    altura_media,
+                indice_linha = coluna.get(
+                    "indiceLinhaReferencia"
                 )
-                for y in posicoes_y_referencia
-            ]
+
+                if quantidade == 1 and indice_linha is not None:
+                    posicoes_alvo = [
+                        posicoes_y_referencia[
+                            min(
+                                indice_linha,
+                                len(posicoes_y_referencia) - 1,
+                            )
+                        ]
+                    ]
+                else:
+                    posicoes_alvo = list(posicoes_y_referencia)
+
+                    if len(posicoes_alvo) >= 2:
+                        espacamento_alvo = int(
+                            round(
+                                float(
+                                    np.median(
+                                        np.diff(posicoes_alvo)
+                                    )
+                                )
+                            )
+                        )
+                    else:
+                        espacamento_alvo = max(
+                            altura_media + 2,
+                            int(round(altura_media * 1.20)),
+                        )
+
+                    while len(posicoes_alvo) < quantidade:
+                        posicoes_alvo.append(
+                            posicoes_alvo[-1]
+                            + espacamento_alvo
+                        )
+                    posicoes_alvo = posicoes_alvo[:quantidade]
+
+                caixas_coluna = [
+                    (
+                        max(0, centro_x - largura_media // 2),
+                        y,
+                        largura_media,
+                        altura_media,
+                    )
+                    for y in posicoes_alvo
+                ]
 
         if 0 < len(caixas_coluna) < quantidade:
             alturas = [caixa[3] for caixa in caixas_coluna]
@@ -815,7 +1056,15 @@ def _localizar_caixas_opcoes(
                 )
                 penalidade_limites = (
                     max(0.0, -inicio) * 4
-                    + max(0.0, fim_grade - altura) * 4
+                    # A última caixa pode ser parcialmente cortada pelo
+                    # recorte do campo. Aceitamos uma caixa de tolerância
+                    # antes de penalizar a grade; isso evita deslocar uma
+                    # marca da segunda linha para a terceira.
+                    + max(
+                        0.0,
+                        fim_grade - (altura + altura_media),
+                    )
+                    * 4
                 )
                 penalidade_espacamento = abs(
                     espacamento - espacamento_esperado
@@ -878,6 +1127,25 @@ def _localizar_caixas_opcoes(
                 ]
 
         if len(caixas_coluna) != quantidade:
+            if coluna.get("permitirAusente"):
+                for valor, codigo in coluna["opcoes"]:
+                    caixas_opcoes.append(
+                        {
+                            "valor": valor,
+                            "codigo": codigo,
+                            "pontuacao": 0.0,
+                            "pontuacaoEscura": 0.0,
+                            "pontuacaoTintaColorida": 0.0,
+                            "caixa": {
+                                "x": 0,
+                                "y": 0,
+                                "largura": 0,
+                                "altura": 0,
+                            },
+                            "caixaNaoLocalizada": True,
+                        }
+                    )
+                continue
             raise ValueError(
                 "Não foi possível localizar todas as caixas de "
                 "marcação do campo "
@@ -898,15 +1166,35 @@ def _localizar_caixas_opcoes(
                 y + margem_y:y + caixa_altura - margem_y,
                 x + margem_x:x + caixa_largura - margem_x,
             ]
-            densidade = float(np.count_nonzero(interior)) / max(
-                interior.size,
-                1,
+            interior_colorido = mascara_colorida[
+                y + margem_y:y + caixa_altura - margem_y,
+                x + margem_x:x + caixa_largura - margem_x,
+            ]
+            area = max(interior.size, 1)
+            densidade_escura = float(
+                np.count_nonzero(interior)
+            ) / area
+            densidade_colorida = float(
+                np.count_nonzero(interior_colorido)
+            ) / area
+            pontuacao = min(
+                1.0,
+                densidade_escura
+                + 2.0 * densidade_colorida,
             )
             caixas_opcoes.append(
                 {
                     "valor": valor,
                     "codigo": codigo,
-                    "pontuacao": round(densidade, 4),
+                    "pontuacao": round(pontuacao, 4),
+                    "pontuacaoEscura": round(
+                        densidade_escura,
+                        4,
+                    ),
+                    "pontuacaoTintaColorida": round(
+                        densidade_colorida,
+                        4,
+                    ),
                     "caixa": {
                         "x": x,
                         "y": y,
@@ -1034,11 +1322,86 @@ def _reconhecer_grupo_caixas(
         melhor["pontuacao"]
         - segunda["pontuacao"]
     )
-    tem_sinal = melhor["pontuacao"] >= 0.18
-    marcada = (
-        tem_sinal
-        and diferenca >= 0.08
+    limite_sugestao = configuracao.get(
+        "limiteSugestao",
+        0.18,
     )
+    limite_automatico = configuracao.get(
+        "limiteAutomatico",
+        0.18,
+    )
+    maior_tinta_colorida = max(
+        opcao.get("pontuacaoTintaColorida", 0.0)
+        for opcao in opcoes
+    )
+    tem_tinta_na_caixa = (
+        maior_tinta_colorida
+        >= configuracao.get("limiteTintaColorida", 0.04)
+    )
+    diferenca_minima = configuracao.get(
+        "diferencaMinima",
+        0.08,
+    )
+    if tem_tinta_na_caixa:
+        tem_sinal = (
+            melhor["pontuacao"] >= limite_sugestao
+            and diferenca
+            >= configuracao.get(
+                "diferencaMinimaSugestao",
+                0.04,
+            )
+        )
+        marcada = (
+            tem_sinal
+            and melhor["pontuacao"] >= limite_automatico
+            and diferenca >= diferenca_minima
+        )
+    else:
+        # Sem tinta colorida, bordas, números e rótulos impressos podem ter
+        # densidade semelhante a um X. Uma marca preta/cinza continua sendo
+        # aceita, porém somente quando for forte e claramente distinta das
+        # demais opções. Leituras fracas ficam vazias em vez de gerarem um
+        # falso positivo silencioso.
+        ordenadas_sem_cor = sorted(
+            opcoes,
+            key=lambda opcao: opcao.get(
+                "pontuacaoEscura",
+                opcao["pontuacao"],
+            ),
+            reverse=True,
+        )
+        melhor = ordenadas_sem_cor[0]
+        segunda = ordenadas_sem_cor[1]
+        melhor_escura = melhor.get(
+            "pontuacaoEscura",
+            melhor["pontuacao"],
+        )
+        segunda_escura = segunda.get(
+            "pontuacaoEscura",
+            segunda["pontuacao"],
+        )
+        diferenca = melhor_escura - segunda_escura
+        limite_sugestao_sem_cor = configuracao.get(
+            "limiteSugestaoSemCor",
+            0.55,
+        )
+        limite_automatico_sem_cor = configuracao.get(
+            "limiteAutomaticoSemCor",
+            0.65,
+        )
+        diferenca_minima_sem_cor = configuracao.get(
+            "diferencaMinimaSemCor",
+            0.18,
+        )
+        tem_sinal = (
+            melhor_escura >= limite_sugestao_sem_cor
+            and diferenca >= diferenca_minima_sem_cor
+        )
+        marcada = (
+            tem_sinal
+            and melhor_escura
+            >= limite_automatico_sem_cor
+        )
     confianca = 0.0
 
     if marcada:
@@ -1057,6 +1420,7 @@ def _reconhecer_grupo_caixas(
             melhor["codigo"] if tem_sinal else None
         ),
         "opcoes": opcoes,
+        "campoVazio": not tem_sinal,
         "confianca": confianca,
         "revisaoNecessaria": (
             not marcada or confianca < 0.70
@@ -1156,6 +1520,20 @@ def _reconhecer_data(
     *,
     campo_processado: np.ndarray | None = None,
 ) -> dict:
+    if (
+        campo is not None
+        and not _tem_tinta_colorida_numerica(campo)
+    ):
+        return {
+            "valor": None,
+            "valorSugerido": None,
+            "campoVazio": True,
+            "confianca": None,
+            "revisaoNecessaria": False,
+            "motivoRevisao": None,
+            "metodo": "cnn-mnist-local",
+        }
+
     resultado, _ = reconhecer_data_obito_cnn(
         campo_data=campo,
         campo_processado=campo_processado,
@@ -1178,20 +1556,38 @@ def _reconhecer_data(
     data_formatada = resultado.get(
         "dataFormatada"
     )
+    quantidade_ajustes = len(
+        resultado.get("posicoesAjustadas", [])
+    )
+
+    if not resultado.get("dataValida", False):
+        motivo_revisao = (
+            "A leitura numérica não formou uma data de calendário "
+            "válida. Confira os oito algarismos no documento."
+        )
+    elif quantidade_ajustes:
+        motivo_revisao = (
+            "A data sugerida exigiu a troca de "
+            f"{quantidade_ajustes} algarismo(s) pelas regras de "
+            "calendário. Compare a sugestão com o documento."
+        )
+    elif confianca < 0.75:
+        motivo_revisao = (
+            "A data é válida, mas a confiança dos algarismos ficou "
+            "abaixo do limite de 75%."
+        )
+    else:
+        motivo_revisao = None
 
     return {
         "valor": (
             None if revisao else data_formatada
         ),
         "valorSugerido": data_formatada,
+        "campoVazio": False,
         "confianca": confianca,
         "revisaoNecessaria": revisao,
-        "motivoRevisao": (
-            "A leitura da data foi ajustada por regras ou "
-            "ficou abaixo do limite de confiança."
-            if revisao
-            else None
-        ),
+        "motivoRevisao": motivo_revisao,
         "metodo": "cnn-mnist-local",
         "detalhes": resultado,
     }
@@ -1201,10 +1597,38 @@ def _reconhecer_data_nascimento(
     campo: np.ndarray,
 ) -> dict:
     """Lê a data, mas exige revisão enquanto o benchmark não a aprovar."""
-    resultado = _reconhecer_data(
-        campo_processado=(
-            _preprocessar_data_nascimento(campo)
-        )
+    if not _tem_tinta_colorida_numerica(campo):
+        return {
+            "valor": None,
+            "valorSugerido": None,
+            "campoVazio": True,
+            "confianca": None,
+            "revisaoNecessaria": False,
+            "motivoRevisao": None,
+            "metodo": "cnn-mnist-local",
+        }
+
+    resultados = [
+        _reconhecer_data(
+            campo_processado=_preprocessar_data_nascimento(campo)
+        ),
+        _reconhecer_data(
+            campo_processado=_preprocessar_data_nascimento(
+                campo,
+                proporcao_y_inicio=0.10,
+                proporcao_y_fim=0.50,
+                saturacao_minima=45,
+            )
+        ),
+    ]
+    resultados_validos = [
+        candidato
+        for candidato in resultados
+        if candidato.get("valorSugerido")
+    ]
+    resultado = max(
+        resultados_validos or resultados,
+        key=lambda candidato: candidato.get("confianca") or 0.0,
     )
     sugestao = resultado.get("valorSugerido")
     resultado["valor"] = None
@@ -1232,7 +1656,54 @@ def reconhecer_data_obito(
     return _reconhecer_data(campo)
 
 
+def _tem_tinta_colorida_numerica(
+    campo: np.ndarray,
+    minimo_pixels: int = 40,
+) -> bool:
+    """Ignora a grade preta e confirma escrita azul ou vermelha."""
+    altura, largura = campo.shape[:2]
+    interior = campo[
+        int(altura * 0.25):max(int(altura * 0.25) + 1, int(altura * 0.97)),
+        int(largura * 0.01):max(int(largura * 0.01) + 1, int(largura * 0.99)),
+    ]
+
+    if interior.size == 0:
+        return False
+
+    cinza = cv2.cvtColor(interior, cv2.COLOR_BGR2GRAY)
+    azul, verde, vermelho = cv2.split(interior.astype(np.int16))
+    tinta_azul = (
+        (azul - verde >= 18)
+        & (azul - vermelho >= 18)
+    )
+    tinta_vermelha = (
+        (vermelho - verde >= 18)
+        & (vermelho - azul >= 18)
+    )
+    mascara = (tinta_azul | tinta_vermelha) & (cinza <= 235)
+    minimo = max(
+        minimo_pixels,
+        int(interior.shape[0] * interior.shape[1] * 0.001),
+    )
+    return int(np.count_nonzero(mascara)) >= minimo
+
+
 def _reconhecer_hora(campo: np.ndarray) -> dict:
+    if not _tem_tinta_colorida_numerica(campo):
+        return {
+            "valor": None,
+            "valorSugerido": None,
+            "campoVazio": True,
+            "confianca": None,
+            "revisaoNecessaria": False,
+            "motivoRevisao": None,
+            "metodo": "cnn-mnist-local",
+            "detalhes": {
+                "horaValida": False,
+                "motivo": "Campo sem tinta manuscrita detectável.",
+            },
+        }
+
     resultado, _ = reconhecer_hora_cnn(
         campo_hora=campo
     )
@@ -1242,20 +1713,34 @@ def _reconhecer_hora(campo: np.ndarray) -> dict:
         True,
     )
 
+    if not resultado.get("horaValida", False):
+        motivo_revisao = (
+            "Os algarismos não formaram uma hora válida entre "
+            "00:00 e 23:59. Confira o campo no documento."
+        )
+    elif resultado.get("ajustePorRegrasDeHora", False):
+        motivo_revisao = (
+            "A hora sugerida foi ajustada por regras de horário; "
+            "confirme os algarismos no documento."
+        )
+    elif revisao:
+        motivo_revisao = (
+            "A hora com minutos permanece como sugestão até ser "
+            "aprovada com diferentes estilos de escrita."
+        )
+    else:
+        motivo_revisao = None
+
     return {
         "valor": None if revisao else hora_formatada,
         "valorSugerido": hora_formatada,
+        "campoVazio": False,
         "confianca": resultado.get(
             "confiancaCombinada",
             0.0,
         ),
         "revisaoNecessaria": revisao,
-        "motivoRevisao": (
-            "A leitura da hora com minutos permanece como sugestão "
-            "até ser aprovada com diferentes estilos de escrita."
-            if revisao
-            else None
-        ),
+        "motivoRevisao": motivo_revisao,
         "metodo": "cnn-mnist-local",
         "detalhes": resultado,
     }
@@ -1264,6 +1749,20 @@ def _reconhecer_hora(campo: np.ndarray) -> dict:
 def _reconhecer_cartao_sus(
     campo: np.ndarray,
 ) -> dict:
+    if not _tem_tinta_colorida_numerica(
+        campo,
+        minimo_pixels=80,
+    ):
+        return {
+            "valor": None,
+            "valorSugerido": None,
+            "campoVazio": True,
+            "confianca": None,
+            "revisaoNecessaria": False,
+            "motivoRevisao": None,
+            "metodo": "cnn-mnist-local",
+        }
+
     resultado, _ = reconhecer_cartao_sus_cnn(
         campo_cartao_sus=campo
     )
@@ -1274,6 +1773,35 @@ def _reconhecer_cartao_sus(
         "revisaoNecessaria",
         True,
     )
+    motivos = []
+
+    if not resultado.get("cnsValido", False):
+        motivos.append(
+            "o número não passou na validação matemática do CNS"
+        )
+
+    posicoes_baixa_confianca = resultado.get(
+        "posicoesBaixaConfianca",
+        [],
+    )
+
+    if posicoes_baixa_confianca:
+        motivos.append(
+            "há baixa confiança nas posições "
+            + ", ".join(
+                str(posicao)
+                for posicao in posicoes_baixa_confianca
+            )
+        )
+
+    motivo_revisao = None
+
+    if revisao:
+        motivo_revisao = (
+            "O Cartão SUS foi mantido apenas como sugestão porque "
+            + "; ".join(motivos or ["a leitura não foi confirmada"])
+            + "."
+        )
 
     return {
         # Um CNS matematicamente válido ainda pode resultar de uma
@@ -1285,17 +1813,13 @@ def _reconhecer_cartao_sus(
             else numero_reconhecido
         ),
         "valorSugerido": numero_reconhecido,
+        "campoVazio": False,
         "confianca": resultado.get(
             "confiancaMedia",
             0.0,
         ),
         "revisaoNecessaria": revisao,
-        "motivoRevisao": (
-            "Há dígitos com baixa confiança; "
-            "o CNS foi mantido apenas como sugestão."
-            if revisao
-            else None
-        ),
+        "motivoRevisao": motivo_revisao,
         "metodo": "cnn-mnist-local",
         "detalhes": resultado,
     }
@@ -1713,15 +2237,18 @@ def _reconhecer_ocupacao_habitual(
 
 def _preprocessar_data_nascimento(
     campo: np.ndarray,
+    proporcao_y_inicio: float = 0.18,
+    proporcao_y_fim: float = 0.64,
+    saturacao_minima: int = 15,
 ) -> np.ndarray:
     altura = campo.shape[0]
     # O mapa mantém uma pequena sobreposição com Escolaridade para não
     # cortar algarismos descendentes. Nesta etapa usamos somente a faixa
     # entre o rótulo da data e o início efetivo do campo seguinte.
     interior = campo[
-        int(altura * 0.18):max(
-            int(altura * 0.18) + 1,
-            int(altura * 0.64),
+        int(altura * proporcao_y_inicio):max(
+            int(altura * proporcao_y_inicio) + 1,
+            int(altura * proporcao_y_fim),
         ),
         :,
     ]
@@ -1747,7 +2274,7 @@ def _preprocessar_data_nascimento(
         # traço que o scanner deixou quase cinza.
         mascara = cv2.inRange(
             hsv,
-            np.array([0, 15, 0], dtype=np.uint8),
+            np.array([0, saturacao_minima, 0], dtype=np.uint8),
             np.array([179, 255, 245], dtype=np.uint8),
         )
         quantidade, rotulos, estatisticas, _ = (
@@ -1854,6 +2381,21 @@ def _selecionar_idade_plausivel(
 
 
 def _reconhecer_idade(campo: np.ndarray) -> dict:
+    if not _tem_tinta_colorida_numerica(
+        campo,
+        minimo_pixels=25,
+    ):
+        return {
+            "valor": None,
+            "valorSugerido": None,
+            "campoVazio": True,
+            "unidade": "anos",
+            "confianca": None,
+            "revisaoNecessaria": False,
+            "motivoRevisao": None,
+            "metodo": "cnn-mnist-local",
+        }
+
     processada = _preprocessar_idade(campo)
     predicoes = None
     quantidade_detectada = None
@@ -1940,6 +2482,7 @@ def _reconhecer_idade(campo: np.ndarray) -> dict:
             None if revisao else melhor["idade"]
         ),
         "valorSugerido": melhor["idade"],
+        "campoVazio": False,
         "unidade": "anos",
         "confianca": confianca,
         "revisaoNecessaria": revisao,
@@ -1988,14 +2531,22 @@ def _validar_idade_com_datas(
     if "erro" in resultado_idade:
         return
 
-    data_nascimento = campos.get(
+    resultado_nascimento = campos.get(
         "dataNascimento",
         {},
-    ).get("valor")
-    data_obito = campos.get(
+    )
+    resultado_obito = campos.get(
         "dataObito",
         {},
-    ).get("valor")
+    )
+    data_nascimento = (
+        resultado_nascimento.get("valor")
+        or resultado_nascimento.get("valorSugerido")
+    )
+    data_obito = (
+        resultado_obito.get("valor")
+        or resultado_obito.get("valorSugerido")
+    )
     idade_sugerida = resultado_idade.get(
         "valorSugerido"
     )
@@ -2063,15 +2614,17 @@ def _validar_idade_com_datas(
     resultado_idade["validacaoComDatas"] = confere
 
     if not confere:
+        resultado_idade["idadeSugeridaOriginal"] = (
+            idade_sugerida
+        )
+        resultado_idade["valorSugerido"] = (
+            idade_calculada
+        )
         resultado_idade["valor"] = None
         resultado_idade["revisaoNecessaria"] = True
         resultado_idade["motivoRevisao"] = (
-            "A idade lida não coincide com a idade "
-            "calculada pelas datas."
-        )
-        resultado_nascimento = campos.get(
-            "dataNascimento",
-            {},
+            "A idade lida não coincide com as datas. Foi sugerida "
+            "a idade calculada; confirme os três campos no documento."
         )
         resultado_nascimento["valorSugerido"] = (
             data_nascimento
@@ -2085,6 +2638,39 @@ def _validar_idade_com_datas(
         resultado_nascimento[
             "validacaoComIdade"
         ] = False
+
+
+def _validar_tipo_obito_com_idade(
+    campos: dict[str, dict],
+) -> None:
+    """Impede confirmação automática de fetal em uma idade adulta."""
+    resultado_tipo = campos.get("tipoObito", {})
+    resultado_idade = campos.get("idade", {})
+    tipo_obito = (
+        resultado_tipo.get("valor")
+        or resultado_tipo.get("valorSugerido")
+    )
+    idade = (
+        resultado_idade.get("valor")
+        or resultado_idade.get("valorSugerido")
+    )
+
+    if not (
+        tipo_obito == "fetal"
+        and isinstance(idade, (int, float))
+        and not isinstance(idade, bool)
+        and idade >= 1
+    ):
+        return
+
+    resultado_tipo["valor"] = None
+    resultado_tipo["valorSugerido"] = "fetal"
+    resultado_tipo["revisaoNecessaria"] = True
+    resultado_tipo["conflitoComIdade"] = True
+    resultado_tipo["motivoRevisao"] = (
+        "O tipo de óbito fetal conflita com a idade reconhecida de "
+        f"{int(idade)} ano(s). Confirme os dois campos no documento."
+    )
 
 
 def gerar_previsualizacao_entrada_campo(
@@ -2265,14 +2851,10 @@ def extrair_resultado_campo_bloco_i(
     }
 
 
-def extrair_bloco_i(
-    conteudo: bytes,
-    tipo_arquivo: str,
+def extrair_bloco_i_imagem(
+    imagem: np.ndarray,
+    metadados: dict,
 ) -> dict:
-    imagem, metadados = alinhar_documento(
-        conteudo,
-        tipo_arquivo,
-    )
     tipo_formulario = metadados[
         "tipoFormulario"
     ]
@@ -2346,6 +2928,7 @@ def extrair_bloco_i(
         for campo in CAMPOS_INICIAIS
     }
     _validar_idade_com_datas(campos)
+    _validar_tipo_obito_com_idade(campos)
     campos_com_erro = [
         campo
         for campo, resultado in campos.items()
@@ -2386,3 +2969,17 @@ def extrair_bloco_i(
             campos_para_revisao
         ),
     }
+
+
+def extrair_bloco_i(
+    conteudo: bytes,
+    tipo_arquivo: str,
+) -> dict:
+    imagem, metadados = alinhar_documento(
+        conteudo,
+        tipo_arquivo,
+    )
+    return extrair_bloco_i_imagem(
+        imagem,
+        metadados,
+    )

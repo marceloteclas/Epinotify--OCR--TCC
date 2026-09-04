@@ -1,4 +1,62 @@
 # Epinotify--OCR--TCC
+
+## Extração completa da Declaração de Óbito
+
+### Modo multimodal
+
+O endpoint completo também pode usar uma IA multimodal para interpretar o PDF
+e devolver os mesmos Blocos I a IX. Os resultados são sempre sugestões para
+conferência humana; campos sem evidência devem permanecer vazios. O pipeline
+local continua disponível e pode ser usado automaticamente como contingência.
+
+1. Instale as dependências com `pip install -r requirements-multimodal.txt`.
+2. Copie `.env.example` para `.env`.
+3. Para usar gratuitamente o Gemini, mantenha
+   `EPINOTIFY_IA_PROVIDER=gemini` e preencha `GEMINI_API_KEY`.
+4. Para trocar para a OpenAI, use `EPINOTIFY_IA_PROVIDER=openai` e preencha
+   `OPENAI_API_KEY`. Nenhum código, endpoint ou contrato precisa ser alterado.
+5. Mantenha o `.env` fora do Git, use `EPINOTIFY_EXTRACAO_MODE=ia` e reinicie
+   a API.
+
+Para retornar ao OCR tradicional, use `EPINOTIFY_EXTRACAO_MODE=local`. Para
+impedir o fallback quando a API externa falhar, defina
+`EPINOTIFY_IA_FALLBACK_LOCAL=false`.
+
+Gemini é o provedor padrão. A OpenAI nunca é acionada automaticamente quando
+`EPINOTIFY_IA_PROVIDER=gemini`, evitando cobrança acidental. O resultado inclui
+`processamento.provedor` e `processamento.modelo` para registrar no relatório
+qual serviço realizou cada extração.
+
+Para melhorar datas, códigos manuscritos pequenos, marcações e o posicionamento
+das causas, o modo multimodal utiliza resolução visual alta
+(`GEMINI_MEDIA_RESOLUTION=high`) e, por padrão, uma segunda leitura de recortes ampliados
+(`EPINOTIFY_IA_REFINAR_NUMERICOS=true`). Essa leitura especializada abrange
+datas, hora, CNS, CEP, CNES, CRM, números, contato médico e dados numéricos do
+cartório, além de caixas de seleção críticas e das regiões da linha D e Parte II.
+Uma caixa sem marca confirmada pelo recorte permanece vazia. Duas leituras
+numéricas válidas e divergentes são mantidas para revisão, sem substituição
+silenciosa. Os valores passam por validação de formato e coerência antes de
+substituírem a leitura da página inteira. Se o refinamento falhar, a extração global é preservada e a falha aparece em
+`processamento.refinamentoNumerico`, sem interromper o documento.
+
+Quando o modelo principal estiver temporariamente indisponível, a lista
+`GEMINI_FALLBACK_MODELS` permite tentar outro modelo Gemini. Esse mecanismo não
+troca para OpenAI e, portanto, não cria cobrança em outro provedor.
+
+A rota principal do protótipo é:
+
+`POST /extrair/declaracao-obito`
+
+Ela alinha o documento uma única vez, executa os Blocos I a IX e devolve um
+JSON consolidado com resultados, sugestões, campos vazios, alertas de revisão,
+validações cruzadas e resumo global. Uma falha isolada fica registrada no bloco
+correspondente sem interromper a extração dos demais.
+
+As rotas `POST /extrair/bloco-i` até `POST /extrair/bloco-ix` continuam
+disponíveis para diagnóstico. O contrato de integração está em
+`docs/CONTRATO_INTEGRACAO.md`, e o procedimento de avaliação do TCC está em
+`docs/PLANO_VALIDACAO_TCC.md`.
+
 # Validação de regressão do Bloco I
 
 As três fichas sintéticas de referência podem ser comparadas com o resultado

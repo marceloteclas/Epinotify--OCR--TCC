@@ -288,8 +288,10 @@ def extrair_resultado_campo_bloco_vi(
     }
 
 
-def extrair_bloco_vi(conteudo: bytes, tipo_arquivo: str) -> dict:
-    imagem, metadados = alinhar_documento(conteudo, tipo_arquivo)
+def extrair_bloco_vi_imagem(
+    imagem: np.ndarray,
+    metadados: dict,
+) -> dict:
     tipo_formulario = metadados["tipoFormulario"]
     recortes = _recortar_campos(imagem, tipo_formulario)
     resultados = {
@@ -336,3 +338,8 @@ def extrair_bloco_vi(conteudo: bytes, tipo_arquivo: str) -> dict:
             "falsosAutomaticosPossiveis": 0,
         },
     }
+
+
+def extrair_bloco_vi(conteudo: bytes, tipo_arquivo: str) -> dict:
+    imagem, metadados = alinhar_documento(conteudo, tipo_arquivo)
+    return extrair_bloco_vi_imagem(imagem, metadados)

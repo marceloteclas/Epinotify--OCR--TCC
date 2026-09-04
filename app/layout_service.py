@@ -38,6 +38,7 @@ PERFIL_BLOCO_I_DO = {
         },
         "numeroResidencia": {
             "coordenadas": (0.583, 0.242, 0.669, 0.273),
+            "margemSuperiorExtracao": 0.004,
             "rotuloMapa": "numero",
             "tipoConteudo": "alfanumerico",
             "metodoPlanejado": "htr-com-revisao",
@@ -50,6 +51,7 @@ PERFIL_BLOCO_I_DO = {
         },
         "cepResidencia": {
             "coordenadas": (0.772, 0.242, 0.959, 0.273),
+            "margemSuperiorExtracao": 0.015,
             "rotuloMapa": "cep",
             "tipoConteudo": "numerico-8",
             "metodoPlanejado": "cnn-com-validacao-cep",
@@ -101,6 +103,7 @@ PERFIL_BLOCO_I_DO = {
         },
         "codigoCnes": {
             "coordenadas": (0.797, 0.303, 0.959, 0.340),
+            "margemSuperiorExtracao": 0.008,
             "rotuloMapa": "codigoCnes",
             "tipoConteudo": "codigo-numerico-7",
             "metodoPlanejado": "cnn-com-validacao-cnes",
@@ -113,6 +116,7 @@ PERFIL_BLOCO_I_DO = {
         },
         "numeroOcorrencia": {
             "coordenadas": (0.580, 0.340, 0.671, 0.369),
+            "margemSuperiorExtracao": 0.012,
             "rotuloMapa": "numero",
             "tipoConteudo": "alfanumerico",
             "metodoPlanejado": "htr-com-revisao",
@@ -125,6 +129,7 @@ PERFIL_BLOCO_I_DO = {
         },
         "cepOcorrencia": {
             "coordenadas": (0.771, 0.340, 0.959, 0.369),
+            "margemSuperiorExtracao": 0.012,
             "rotuloMapa": "cep",
             "tipoConteudo": "numerico-8",
             "metodoPlanejado": "cnn-com-validacao-cep",
@@ -663,6 +668,17 @@ def recortar_campo_imagem_alinhada(
         imagem,
         coordenadas,
     )
+    if isinstance(configuracao_campo, dict):
+        margem_superior = float(
+            configuracao_campo.get(
+                "margemSuperiorExtracao",
+                0.0,
+            )
+        )
+        y1 = max(
+            0,
+            y1 - int(round(imagem.shape[0] * margem_superior)),
+        )
     recorte = imagem[y1:y2, x1:x2]
 
     if recorte.size == 0:

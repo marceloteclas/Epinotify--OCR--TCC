@@ -9,9 +9,11 @@ import pytesseract
 from app.alinhamento_service import alinhar_documento
 from app.bloco_identificacao_service import (
     preprocessar_cartao_sus,
+    preprocessar_grade_numerica,
 )
 from app.digit_service import (
     classificar_digitos_celulas_fixas,
+    classificar_digitos_por_componentes,
 )
 from app.htr_service import (
     limpar_bordas_htr,
@@ -206,13 +208,29 @@ def _reconhecer_grade_numerica(
     ):
         return _resultado_vazio(metodo)
 
-    processada = preprocessar_cartao_sus(
+    processada = preprocessar_grade_numerica(
         campo,
         reforcar_tracos=False,
     )
-    predicoes = classificar_digitos_celulas_fixas(
+    candidatos_predicoes = [classificar_digitos_celulas_fixas(
         processada,
         quantidade_celulas=quantidade,
+    )]
+    try:
+        candidatos_predicoes.append(
+            classificar_digitos_por_componentes(
+                processada,
+                quantidade_esperada=quantidade,
+            )
+        )
+    except ValueError:
+        pass
+
+    predicoes = max(
+        candidatos_predicoes,
+        key=lambda itens: mean(
+            item["confianca"] for item in itens
+        ),
     )
     digitos = "".join(
         item["digito"] for item in predicoes
@@ -225,15 +243,20 @@ def _reconhecer_grade_numerica(
         valores_validos is None
         or digitos in valores_validos
     )
+    leitura_completa = (
+        len(digitos) == quantidade
+        and digitos.isdigit()
+    )
     sugestao_segura = (
-        confianca >= confianca_minima
+        leitura_completa
+        and confianca >= confianca_minima
         and formato_valido
     )
 
     return {
         "valor": None,
         "valorSugerido": (
-            digitos if sugestao_segura else None
+            digitos if leitura_completa else None
         ),
         "digitosReconhecidosBrutos": digitos,
         "campoVazio": False,
@@ -243,8 +266,12 @@ def _reconhecer_grade_numerica(
             "Código reconhecido como sugestão; confirme antes de armazenar."
             if sugestao_segura
             else
-            "Leitura numérica preservada apenas como resultado bruto: "
-            "a confiança ou a validação cadastral foi insuficiente."
+            "Leitura numérica inserida como sugestão de baixa confiança; "
+            "confirme-a no documento antes de armazenar."
+            if leitura_completa
+            else
+            "A leitura numérica ficou incompleta e foi preservada apenas "
+            "como resultado bruto para revisão."
         ),
         "metodo": metodo,
         "predicoes": predicoes,
@@ -283,6 +310,136 @@ def _reconhecer_cep(campo: np.ndarray) -> dict:
         ]
 
     return resultado
+
+
+def _quantidade_componentes_numericos(
+    imagem: np.ndarray,
+) -> int:
+    if len(imagem.shape) == 3:
+        cinza = cv2.cvtColor(imagem, cv2.COLOR_BGR2GRAY)
+    else:
+        cinza = imagem
+
+    binaria = cv2.threshold(
+        cinza,
+        200,
+        255,
+        cv2.THRESH_BINARY_INV,
+    )[1]
+    quantidade, _, estatisticas, _ = (
+        cv2.connectedComponentsWithStats(
+            binaria,
+            connectivity=8,
+        )
+    )
+    altura, largura = cinza.shape[:2]
+    margem_lateral = max(3, round(largura * 0.03))
+    total = 0
+
+    for indice in range(1, quantidade):
+        x = estatisticas[indice, cv2.CC_STAT_LEFT]
+        w = estatisticas[indice, cv2.CC_STAT_WIDTH]
+        h = estatisticas[indice, cv2.CC_STAT_HEIGHT]
+        area = estatisticas[indice, cv2.CC_STAT_AREA]
+        artefato_lateral = (
+            w <= max(2, round(largura * 0.025))
+            and h >= altura * 0.20
+            and (
+                x <= margem_lateral
+                or x + w >= largura - margem_lateral
+            )
+        )
+        if (
+            area >= 8
+            and h >= altura * 0.20
+            and not artefato_lateral
+        ):
+            total += 1
+
+    return total
+
+
+def _reconhecer_numero_endereco(campo: np.ndarray) -> dict:
+    if not _tem_tinta_colorida(campo, minimo_pixels=30):
+        return _resultado_vazio(
+            "cnn-mnist-local+numero-endereco"
+        )
+
+    leitura_htr = _reconhecer_texto(
+        campo,
+        permitir_sugestao=False,
+    )
+    texto = leitura_htr.get("textoReconhecidoBruto")
+    texto_normalizado = re.sub(
+        r"[^a-z0-9]",
+        "",
+        (texto or "").casefold(),
+    )
+
+    if texto_normalizado in {"sn", "sin", "semnumero"}:
+        leitura_htr.update(
+            {
+                "valorSugerido": "S/N",
+                "normalizacaoAplicada": "sem-numero",
+                "motivoRevisao": (
+                    "Número reconhecido como S/N; confirme antes "
+                    "de armazenar."
+                ),
+            }
+        )
+        return leitura_htr
+
+    processada = preprocessar_grade_numerica(
+        campo,
+        reforcar_tracos=False,
+    )
+    quantidade = _quantidade_componentes_numericos(
+        processada
+    )
+
+    if 1 <= quantidade <= 6:
+        try:
+            predicoes = classificar_digitos_por_componentes(
+                processada,
+                quantidade_esperada=quantidade,
+            )
+            digitos = "".join(
+                item["digito"] for item in predicoes
+            )
+            confianca = round(
+                mean(
+                    item["confianca"]
+                    for item in predicoes
+                ),
+                4,
+            )
+
+            if digitos.isdigit():
+                return {
+                    "valor": None,
+                    "valorSugerido": digitos,
+                    "textoReconhecidoBruto": texto or None,
+                    "campoVazio": False,
+                    "confianca": confianca,
+                    "revisaoNecessaria": True,
+                    "motivoRevisao": (
+                        "Número reconhecido como sugestão; confirme "
+                        "antes de armazenar."
+                    ),
+                    "metodo": (
+                        "cnn-mnist-local+numero-endereco"
+                    ),
+                    "predicoes": predicoes,
+                }
+        except ValueError:
+            pass
+
+    leitura_htr["valorSugerido"] = None
+    leitura_htr["motivoRevisao"] = (
+        "Foi detectado conteúdo, mas a leitura não formou um número "
+        "válido nem S/N. Confirme diretamente no documento."
+    )
+    return leitura_htr
 
 
 def _reconhecer_municipio(campo: np.ndarray) -> dict:
@@ -389,30 +546,7 @@ def processar_campo_por_tipo(
             permitir_sugestao=True,
         )
     if tipo == "numero-endereco":
-        resultado = _reconhecer_texto(
-            imagem,
-            permitir_sugestao=True,
-        )
-        texto = resultado.get(
-            "textoReconhecidoBruto"
-        )
-        texto_normalizado = re.sub(
-            r"[^a-z0-9]",
-            "",
-            (texto or "").casefold(),
-        )
-
-        if texto_normalizado in {
-            "sn",
-            "sin",
-            "semnumero",
-        }:
-            resultado["valorSugerido"] = "S/N"
-            resultado["normalizacaoAplicada"] = (
-                "sem-numero"
-            )
-
-        return resultado
+        return _reconhecer_numero_endereco(imagem)
     if tipo == "cep":
         return _reconhecer_cep(imagem)
     if tipo == "codigo-livre":
@@ -504,14 +638,10 @@ def extrair_resultado_campo_bloco_ii(
     }
 
 
-def extrair_bloco_ii(
-    conteudo: bytes,
-    tipo_arquivo: str,
+def extrair_bloco_ii_imagem(
+    imagem: np.ndarray,
+    metadados: dict,
 ) -> dict:
-    imagem, metadados = alinhar_documento(
-        conteudo,
-        tipo_arquivo,
-    )
     tipo_formulario = metadados["tipoFormulario"]
     campos = listar_campos_bloco(
         tipo_formulario,
@@ -555,3 +685,17 @@ def extrair_bloco_ii(
             "falsosAutomaticosPossiveis": 0,
         },
     }
+
+
+def extrair_bloco_ii(
+    conteudo: bytes,
+    tipo_arquivo: str,
+) -> dict:
+    imagem, metadados = alinhar_documento(
+        conteudo,
+        tipo_arquivo,
+    )
+    return extrair_bloco_ii_imagem(
+        imagem,
+        metadados,
+    )

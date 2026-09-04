@@ -165,6 +165,15 @@ def _aplicabilidade(resultados: dict) -> dict:
         if resultado.get("campoVazio") is False
     ]
     aplicavel = bool(preenchidos)
+    obrigatorios = list(resultados)
+    ausentes = [
+        campo
+        for campo in obrigatorios
+        if campo not in preenchidos
+    ]
+    preenchimento_completo = (
+        aplicavel and not ausentes
+    )
     return {
         "aplicavel": aplicavel,
         "motivo": (
@@ -175,6 +184,17 @@ def _aplicabilidade(resultados: dict) -> dict:
         ),
         "responsavelPreenchimento": "Oficial do Registro Civil",
         "camposComEvidenciaDePreenchimento": preenchidos,
+        "camposAusentes": ausentes if aplicavel else [],
+        "preenchimentoCompleto": preenchimento_completo,
+        "revisaoNecessaria": (
+            aplicavel and not preenchimento_completo
+        ),
+        "motivoRevisao": (
+            "O Bloco VIII possui preenchimento parcial. Confirme os "
+            "dados cartoriais diretamente no documento."
+            if aplicavel and not preenchimento_completo
+            else None
+        ),
     }
 
 
@@ -209,8 +229,10 @@ def extrair_resultado_campo_bloco_viii(
     }
 
 
-def extrair_bloco_viii(conteudo: bytes, tipo_arquivo: str) -> dict:
-    imagem, metadados = alinhar_documento(conteudo, tipo_arquivo)
+def extrair_bloco_viii_imagem(
+    imagem: np.ndarray,
+    metadados: dict,
+) -> dict:
     tipo_formulario = metadados["tipoFormulario"]
     recortes = _recortar_campos(imagem, tipo_formulario)
     resultados = {
@@ -257,3 +279,8 @@ def extrair_bloco_viii(conteudo: bytes, tipo_arquivo: str) -> dict:
             "falsosAutomaticosPossiveis": 0,
         },
     }
+
+
+def extrair_bloco_viii(conteudo: bytes, tipo_arquivo: str) -> dict:
+    imagem, metadados = alinhar_documento(conteudo, tipo_arquivo)
+    return extrair_bloco_viii_imagem(imagem, metadados)

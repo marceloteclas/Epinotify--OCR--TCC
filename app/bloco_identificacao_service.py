@@ -628,6 +628,38 @@ def preprocessar_cartao_sus(
     return cv2.bitwise_not(mascara_limpa)
 
 
+def preprocessar_grade_numerica(
+    campo: np.ndarray,
+    reforcar_tracos: bool = False,
+) -> np.ndarray:
+    """Prepara grades numéricas dos Blocos II e III.
+
+    Esses campos possuem a escrita imediatamente abaixo da borda superior.
+    Reutilizar o corte vertical do Cartão SUS removia o topo dos algarismos.
+    """
+    altura, largura = campo.shape[:2]
+    area_numeros = campo[
+        0:max(1, int(altura * 0.55)),
+        0:max(1, int(largura * 0.995)),
+    ]
+
+    if area_numeros.size == 0:
+        raise ValueError("A área da grade numérica está vazia.")
+
+    mascara_limpa = _extrair_mascara_tinta_numerica(
+        area_numeros,
+        area_minima=4,
+        reforcar_tracos=reforcar_tracos,
+    )
+    mascara_limpa = _remover_divisorias_laterais(
+        mascara_limpa,
+        margem_relativa=0.02,
+        largura_maxima=7,
+    )
+
+    return cv2.bitwise_not(mascara_limpa)
+
+
 def preprocessar_naturalidade(
     campo_naturalidade: np.ndarray,
 ) -> np.ndarray:
@@ -1711,7 +1743,7 @@ def selecionar_hora_plausivel(
                         + digitos[2:4]
                     )
                     if len(digitos) == 4
-                    else digitos + "h"
+                    else digitos + ":00"
                 ),
                 "confiancaCombinada": round(
                     exp(
@@ -1776,41 +1808,69 @@ def reconhecer_data_obito_cnn(
             reforcar_tracos=False,
         )
 
-    predicoes = classificar_oito_digitos(
+    predicoes_fixas = classificar_oito_digitos(
         campo_processado
     )
-    estrategia_segmentacao = "celulas-fixas"
-
-    # A grade fixa é a opção principal porque acompanha as oito
-    # posições impressas do formulário. Se ela não produzir uma
-    # data possível, tenta separar os algarismos pela própria tinta.
-    # Essa segunda leitura ajuda quando a escrita invade uma célula
-    # vizinha, sem substituir um resultado fixo que já seja válido.
+    candidatos_segmentacao = []
     melhor_data_fixa = selecionar_data_plausivel(
-        predicoes,
+        predicoes_fixas,
         ano_minimo=1900,
     )
 
-    if melhor_data_fixa is None:
-        try:
-            predicoes_componentes = (
-                classificar_digitos_por_componentes(
-                    campo_processado,
-                    quantidade_esperada=8,
-                )
+    if melhor_data_fixa is not None:
+        candidatos_segmentacao.append(
+            (
+                "celulas-fixas",
+                predicoes_fixas,
+                melhor_data_fixa,
             )
-            melhor_data_componentes = (
-                selecionar_data_plausivel(
-                    predicoes_componentes,
-                    ano_minimo=1900,
-                )
-            )
+        )
 
-            if melhor_data_componentes is not None:
-                predicoes = predicoes_componentes
-                estrategia_segmentacao = "componentes"
-        except ValueError:
-            pass
+    # Avalia sempre a segmentação pela tinta. Uma leitura incorreta da
+    # grade fixa também pode formar uma data de calendário válida; nesse
+    # caso, ficar apenas com a primeira estratégia mascara o erro.
+    try:
+        predicoes_componentes = (
+            classificar_digitos_por_componentes(
+                campo_processado,
+                quantidade_esperada=8,
+            )
+        )
+        melhor_data_componentes = selecionar_data_plausivel(
+            predicoes_componentes,
+            ano_minimo=1900,
+        )
+
+        if melhor_data_componentes is not None:
+            candidatos_segmentacao.append(
+                (
+                    "componentes",
+                    predicoes_componentes,
+                    melhor_data_componentes,
+                )
+            )
+    except ValueError:
+        pass
+
+    if candidatos_segmentacao:
+        (
+            estrategia_segmentacao,
+            predicoes,
+            melhor_data,
+        ) = max(
+            candidatos_segmentacao,
+            # Quando as duas leituras praticamente empatam, prefere os
+            # componentes reais de tinta à divisão geométrica da grade.
+            # Isso evita que uma divisória interna seja lida como "1".
+            key=lambda candidato: (
+                candidato[2]["confiancaCombinada"]
+                + (0.005 if candidato[0] == "componentes" else 0.0)
+            ),
+        )
+    else:
+        estrategia_segmentacao = "celulas-fixas"
+        predicoes = predicoes_fixas
+        melhor_data = None
 
     digitos_predicao_direta = "".join(
         item["digito"]
@@ -1833,11 +1893,6 @@ def reconhecer_data_obito_cnn(
     confianca_media_direta = (
         sum(confiancas_diretas)
         / len(confiancas_diretas)
-    )
-
-    melhor_data = selecionar_data_plausivel(
-        predicoes,
-        ano_minimo=1900,
     )
 
     if melhor_data is None:

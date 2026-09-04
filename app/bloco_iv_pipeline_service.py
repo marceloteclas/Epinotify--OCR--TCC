@@ -207,7 +207,26 @@ def _avaliar_aplicabilidade(
     except (KeyError, TypeError, ValueError):
         pass
 
-    if valor_tipo_obito == "fetal":
+    idade_indica_um_ano_ou_mais = (
+        (
+            isinstance(idade, (int, float))
+            and not isinstance(idade, bool)
+            and idade >= 1
+        )
+        or (
+            idade_dias is not None
+            and idade_dias >= 365
+        )
+    )
+    conflito_tipo_obito_idade = (
+        valor_tipo_obito == "fetal"
+        and idade_indica_um_ano_ou_mais
+    )
+
+    if (
+        valor_tipo_obito == "fetal"
+        and not conflito_tipo_obito_idade
+    ):
         aplicavel = True
         motivo = "Óbito fetal marcado no Bloco I."
     elif idade_dias is not None and idade_dias < 365:
@@ -217,9 +236,23 @@ def _avaliar_aplicabilidade(
         )
     elif campos_com_evidencia:
         aplicavel = True
+        if conflito_tipo_obito_idade:
+            motivo = (
+                "Há conflito entre o tipo de óbito fetal e a idade "
+                "de pelo menos 1 ano, mas foi detectado preenchimento "
+                "no Bloco IV. Processe o bloco com revisão obrigatória."
+            )
+        else:
+            motivo = (
+                "Há evidência de preenchimento manuscrito no Bloco IV; "
+                "isso também permite processar óbitos de menores de 1 ano."
+            )
+    elif conflito_tipo_obito_idade:
+        aplicavel = None
         motivo = (
-            "Há evidência de preenchimento manuscrito no Bloco IV; "
-            "isso também permite processar óbitos de menores de 1 ano."
+            "A leitura do tipo de óbito fetal conflita com a idade "
+            "de pelo menos 1 ano. Como não há preenchimento no Bloco "
+            "IV, seus campos não serão sugeridos automaticamente."
         )
     elif (
         valor_tipo_obito == "não fetal"
@@ -261,6 +294,12 @@ def _avaliar_aplicabilidade(
         "errosLeituraDatas": erros_datas,
         "camposComEvidenciaDePreenchimento": (
             campos_com_evidencia
+        ),
+        "conflitoTipoObitoIdade": (
+            conflito_tipo_obito_idade
+        ),
+        "revisaoNecessaria": (
+            conflito_tipo_obito_idade
         ),
     }
 
@@ -359,14 +398,10 @@ def extrair_resultado_campo_bloco_iv(
     }
 
 
-def extrair_bloco_iv(
-    conteudo: bytes,
-    tipo_arquivo: str,
+def extrair_bloco_iv_imagem(
+    imagem: np.ndarray,
+    metadados: dict,
 ) -> dict:
-    imagem, metadados = alinhar_documento(
-        conteudo,
-        tipo_arquivo,
-    )
     tipo_formulario = metadados["tipoFormulario"]
     recortes = _recortar_campos(
         imagem,
@@ -419,3 +454,17 @@ def extrair_bloco_iv(
             "falsosAutomaticosPossiveis": 0,
         },
     }
+
+
+def extrair_bloco_iv(
+    conteudo: bytes,
+    tipo_arquivo: str,
+) -> dict:
+    imagem, metadados = alinhar_documento(
+        conteudo,
+        tipo_arquivo,
+    )
+    return extrair_bloco_iv_imagem(
+        imagem,
+        metadados,
+    )
