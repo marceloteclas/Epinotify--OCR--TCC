@@ -1,13 +1,17 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+
 annotated-doc==0.0.5
 annotated-types==0.8.0
 anyio==4.14.2
 click==8.4.2
 colorama==0.4.6
 fastapi==0.141.1
+google-genai==1.75.0
 h11==0.16.0
 httptools==0.8.0
 idna==3.18
 numpy==2.5.2
+openai==2.54.0
 opencv-python-headless==5.0.0.93
 packaging==26.3
 pillow==12.3.0
@@ -18,7 +22,11 @@ pytesseract==0.3.13
 python-dotenv==1.2.2
 python-multipart==0.0.32
 PyYAML==6.0.3
+sentencepiece==0.2.2
 starlette==1.6.0
+torch==2.13.0+cpu
+torchvision==0.28.0+cpu
+transformers==4.57.6
 typing-inspection==0.4.4
 typing_extensions==4.16.0
 uvicorn==0.52.3
