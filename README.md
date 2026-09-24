@@ -1,258 +1,375 @@
-# Epinotify--OCR--TCC
+# EpiNotify — Serviço OCR e IA
 
-## Extração completa da Declaração de Óbito
+Serviço de processamento de documentos do protótipo **EpiNotify**, desenvolvido como Trabalho de Conclusão de Curso. A API recebe uma Declaração de Óbito (DO) em PDF, JPEG ou PNG e devolve uma estrutura com os Blocos I a IX, valores sugeridos, campos vazios, alertas e informações para revisão humana.
 
-### Modo multimodal
+> **Importante:** este é um protótipo acadêmico. Utilize somente documentos com dados fictícios. O envio de documentos reais a serviços externos deve respeitar autorização institucional, base legal, contratos, segurança da informação e LGPD.
 
-O endpoint completo também pode usar uma IA multimodal para interpretar o PDF
-e devolver os mesmos Blocos I a IX. Os resultados são sempre sugestões para
-conferência humana; campos sem evidência devem permanecer vazios. O pipeline
-local continua disponível e pode ser usado automaticamente como contingência.
+## Papel deste repositório
 
-1. Instale as dependências com `pip install -r requirements-multimodal.txt`.
-2. Copie `.env.example` para `.env`.
-3. Para usar gratuitamente o Gemini, mantenha
-   `EPINOTIFY_IA_PROVIDER=gemini` e preencha `GEMINI_API_KEY`.
-4. Para trocar para a OpenAI, use `EPINOTIFY_IA_PROVIDER=openai` e preencha
-   `OPENAI_API_KEY`. Nenhum código, endpoint ou contrato precisa ser alterado.
-5. Mantenha o `.env` fora do Git, use `EPINOTIFY_EXTRACAO_MODE=ia` e reinicie
-   a API.
+O projeto oferece duas formas de extração sem alterar o contrato utilizado pelo backend:
 
-Para retornar ao OCR tradicional, use `EPINOTIFY_EXTRACAO_MODE=local`. Para
-impedir o fallback quando a API externa falhar, defina
-`EPINOTIFY_IA_FALLBACK_LOCAL=false`.
+- **OCR local:** utiliza processamento de imagem, Tesseract, modelos de escrita manuscrita e regras específicas para os campos da DO;
+- **IA multimodal:** envia o documento ao provedor configurado, interpreta os Blocos I a IX e aplica validações e refinamentos.
 
-Gemini é o provedor padrão. A OpenAI nunca é acionada automaticamente quando
-`EPINOTIFY_IA_PROVIDER=gemini`, evitando cobrança acidental. O resultado inclui
-`processamento.provedor` e `processamento.modelo` para registrar no relatório
-qual serviço realizou cada extração.
+Fluxo completo:
 
-Para melhorar datas, códigos manuscritos pequenos, marcações e o posicionamento
-das causas, o modo multimodal utiliza resolução visual alta
-(`GEMINI_MEDIA_RESOLUTION=high`) e, por padrão, uma segunda leitura de recortes ampliados
-(`EPINOTIFY_IA_REFINAR_NUMERICOS=true`). Essa leitura especializada abrange
-datas, hora, CNS, CEP, CNES, CRM, números, contato médico e dados numéricos do
-cartório, além de caixas de seleção críticas e das regiões da linha D e Parte II.
-Uma caixa sem marca confirmada pelo recorte permanece vazia. Duas leituras
-numéricas válidas e divergentes são mantidas para revisão, sem substituição
-silenciosa. Os valores passam por validação de formato e coerência antes de
-substituírem a leitura da página inteira. Se o refinamento falhar, a extração global é preservada e a falha aparece em
-`processamento.refinamentoNumerico`, sem interromper o documento.
-
-Quando o modelo principal estiver temporariamente indisponível, a lista
-`GEMINI_FALLBACK_MODELS` permite tentar outro modelo Gemini. Esse mecanismo não
-troca para OpenAI e, portanto, não cria cobrança em outro provedor.
-
-A rota principal do protótipo é:
-
-`POST /extrair/declaracao-obito`
-
-Ela alinha o documento uma única vez, executa os Blocos I a IX e devolve um
-JSON consolidado com resultados, sugestões, campos vazios, alertas de revisão,
-validações cruzadas e resumo global. Uma falha isolada fica registrada no bloco
-correspondente sem interromper a extração dos demais.
-
-As rotas `POST /extrair/bloco-i` até `POST /extrair/bloco-ix` continuam
-disponíveis para diagnóstico. O contrato de integração está em
-`docs/CONTRATO_INTEGRACAO.md`, e o procedimento de avaliação do TCC está em
-`docs/PLANO_VALIDACAO_TCC.md`.
-
-# Validação de regressão do Bloco I
-
-As três fichas sintéticas de referência podem ser comparadas com o resultado
-da extração completa por meio do comando:
-
-```powershell
-python scripts\validar_bloco_i.py
+```text
+Frontend React (porta 5173)
+        |
+        v
+Backend Spring Boot (porta 8080)
+        |
+        v
+API OCR/IA FastAPI (este projeto, porta 8001)
+        |
+        +--> OCR local
+        |
+        +--> Gemini ou OpenAI, conforme configuração
 ```
 
-Por padrão, o validador procura `DO- Teste 1.pdf`, `DO- Teste 2.pdf` e
-`DO- Teste 3.pdf` na pasta `Downloads`. Outro diretório pode ser informado:
+Se o modo multimodal falhar e a contingência estiver habilitada, o pipeline local pode ser acionado automaticamente.
+
+## Funcionalidades implementadas
+
+- recebimento de PDF, JPEG e PNG de até 10 MB;
+- conversão da primeira página do PDF para imagem;
+- detecção e correção de perspectiva do formulário;
+- identificação do modelo de DO epidemiológica A4;
+- mapeamento dos Blocos I a IX;
+- recortes de campos para diagnóstico visual;
+- leitura local com Tesseract, OpenCV, CNN e modelo HTR;
+- extração multimodal com Gemini;
+- adaptador alternativo para OpenAI;
+- validações de datas, códigos, marcações e aplicabilidade;
+- refinamento adicional de campos numéricos;
+- retorno de valores, sugestões e motivos de revisão;
+- fallback para outro modelo Gemini e para OCR local;
+- documentação interativa pelo Swagger;
+- testes automatizados e scripts de avaliação.
+
+A API não grava o resultado definitivo. Ela produz sugestões para que o backend e a interface realizem a conferência humana.
+
+## Tecnologias
+
+- Python;
+- FastAPI e Uvicorn;
+- OpenCV;
+- Tesseract OCR e Pytesseract;
+- PyMuPDF;
+- NumPy e Pillow;
+- PyTorch e Torchvision;
+- Transformers e SentencePiece;
+- modelo TrOCR para escrita manuscrita;
+- Google Gen AI SDK;
+- OpenAI SDK;
+- Pydantic.
+
+## Organização principal
+
+```text
+app/
+├── main.py                              # Rotas FastAPI
+├── declaracao_obito_pipeline_service.py # Seleção do modo de extração
+├── multimodal_service.py                # Extração e refinamento multimodal
+├── ia_providers.py                      # Adaptadores Gemini e OpenAI
+├── alinhamento_service.py               # Correção do documento
+├── layout_service.py                    # Coordenadas dos campos
+├── ocr_service.py                       # Tesseract e conversão de arquivos
+└── bloco_*_pipeline_service.py           # Regras dos Blocos I a IX
+
+tests/       # Testes automatizados
+scripts/     # Avaliação e treinamento
+docs/        # Contrato e plano de validação
+data/        # Bases auxiliares sem dados pessoais reais
+models/      # Modelos locais
+```
+
+## Pré-requisitos
+
+Instale antes de começar:
+
+- [Git](https://git-scm.com/downloads);
+- Python — o ambiente atual foi validado com Python 3.14;
+- [Tesseract OCR para Windows](https://github.com/UB-Mannheim/tesseract/wiki), incluindo o idioma português;
+- uma chave do Gemini ou da OpenAI apenas se utilizar o modo multimodal.
+
+O código local procura o Tesseract neste caminho:
+
+```text
+C:\Program Files\Tesseract-OCR\tesseract.exe
+```
+
+Se o programa estiver em outro local, ajuste `tesseract_cmd` em `app/ocr_service.py`.
+
+Confirme as instalações:
+
+```powershell
+python --version
+tesseract --version
+```
+
+## Instalação passo a passo
+
+### 1. Baixar o projeto
+
+```powershell
+git clone https://github.com/marceloteclas/Epinotify--OCR--TCC.git
+cd Epinotify--OCR--TCC
+```
+
+### 2. Criar o ambiente virtual
+
+```powershell
+python -m venv .venv
+```
+
+### 3. Ativar o ambiente
+
+No PowerShell:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
+```
+
+Quando o ambiente estiver ativo, o terminal mostrará `(.venv)` antes do caminho.
+
+### 4. Instalar as dependências
+
+```powershell
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+O download inicial pode demorar porque PyTorch e Transformers são dependências maiores.
+
+### 5. Instalar e verificar o idioma português do Tesseract
+
+Depois da instalação do Tesseract, confirme:
+
+```powershell
+tesseract --list-langs
+```
+
+A lista deve apresentar `por`. O endpoint `/health` também informa se o idioma está disponível.
+
+## Escolher o modo de extração
+
+Crie um arquivo chamado `.env` na raiz do projeto. Esse arquivo é ignorado pelo Git e nunca deve ser publicado.
+
+### Opção A — Gemini
+
+```env
+EPINOTIFY_EXTRACAO_MODE=ia
+EPINOTIFY_IA_PROVIDER=gemini
+GEMINI_API_KEY=COLOQUE_SUA_CHAVE_AQUI
+GEMINI_MULTIMODAL_MODEL=gemini-3.6-flash
+GEMINI_FALLBACK_MODELS=gemini-3.5-flash
+GEMINI_TIMEOUT_SECONDS=240
+GEMINI_MEDIA_RESOLUTION=high
+EPINOTIFY_IA_REFINAR_NUMERICOS=true
+EPINOTIFY_IA_FALLBACK_LOCAL=true
+```
+
+Use somente modelos disponíveis em sua conta do Google AI Studio. Cotas, disponibilidade e cobrança são determinadas pelo provedor.
+
+### Opção B — OpenAI
+
+```env
+EPINOTIFY_EXTRACAO_MODE=ia
+EPINOTIFY_IA_PROVIDER=openai
+OPENAI_API_KEY=COLOQUE_SUA_CHAVE_AQUI
+OPENAI_MULTIMODAL_MODEL=gpt-5.6
+OPENAI_REASONING_EFFORT=medium
+OPENAI_TIMEOUT_SECONDS=240
+EPINOTIFY_IA_FALLBACK_LOCAL=true
+```
+
+Use um modelo multimodal disponível em sua conta. A API da OpenAI possui cobrança independente da assinatura do ChatGPT.
+
+### Opção C — processamento somente local
+
+```env
+EPINOTIFY_EXTRACAO_MODE=local
+```
+
+Nesse modo nenhuma API externa é acionada. A qualidade dependerá dos modelos locais, das regras implementadas e da qualidade da imagem.
+
+## Iniciar a API
+
+Com o ambiente virtual ativo:
+
+```powershell
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8001
+```
+
+Aguarde:
+
+```text
+Application startup complete.
+```
+
+Endereços úteis:
+
+- verificação: [http://127.0.0.1:8001/health](http://127.0.0.1:8001/health);
+- documentação Swagger: [http://127.0.0.1:8001/docs](http://127.0.0.1:8001/docs);
+- especificação OpenAPI: [http://127.0.0.1:8001/openapi.json](http://127.0.0.1:8001/openapi.json).
+
+No Windows, recomenda-se iniciar sem `--reload` durante testes e apresentações. O recarregamento cria outro processo e pode aumentar o tempo de inicialização.
+
+## Primeiro teste pelo Swagger
+
+1. abra `http://127.0.0.1:8001/docs`;
+2. localize `POST /extrair/declaracao-obito`;
+3. selecione **Try it out**;
+4. anexe uma DO com dados fictícios;
+5. selecione **Execute**;
+6. aguarde a resposta;
+7. procure no JSON a seção `processamento`.
+
+No modo multimodal, `processamento.provedor` e `processamento.modelo` indicam qual serviço realizou a leitura. Se aparecer `fallbackIaMultimodal`, a API externa falhou e o OCR local foi utilizado como contingência.
+
+## Rota principal
+
+```http
+POST /extrair/declaracao-obito
+Content-Type: multipart/form-data
+Campo do arquivo: arquivo
+```
+
+A resposta consolidada contém:
+
+- `tipoFormulario`: modelo reconhecido;
+- `versaoPipeline`: versão do fluxo utilizado;
+- `status`: resultado geral;
+- `alinhamento`: dados da correção do documento;
+- `blocos`: campos dos Blocos I a IX;
+- `validacoesCruzadas`: verificações de coerência;
+- `resumo`: contadores de preenchimento e revisão;
+- `processamento`: duração, provedor e modelo.
+
+Cada campo pode retornar:
+
+- `valor`: leitura considerada mais segura;
+- `valorSugerido`: leitura que exige confirmação;
+- `campoVazio`: indicação de ausência de conteúdo;
+- `revisaoNecessaria`: necessidade de avaliação humana;
+- `motivoRevisao`: justificativa;
+- `confianca`: confiança quando disponível;
+- `metodo`: técnica usada na leitura.
+
+O contrato completo está em [`docs/CONTRATO_INTEGRACAO.md`](docs/CONTRATO_INTEGRACAO.md).
+
+## Rotas de apoio
+
+Além da rota principal, o projeto oferece:
+
+- `POST /extrair/bloco-i` até `POST /extrair/bloco-ix`;
+- `GET /configuracao/bloco-*/campos`;
+- mapas e recortes em rotas iniciadas por `/teste`;
+- rotas de preparação do conjunto de dígitos;
+- rotas específicas de OCR, HTR e CNN para diagnóstico.
+
+Consulte o Swagger para a lista completa e os parâmetros exigidos.
+
+## Testes automatizados
+
+Execute:
+
+```powershell
+python -m unittest discover -s tests -p "test_*.py"
+```
+
+Os testes cobrem, entre outros pontos:
+
+- seleção do provedor multimodal;
+- campos numéricos;
+- marcações;
+- aplicabilidade dos blocos;
+- estrutura do pipeline completo.
+
+## Scripts de avaliação e treinamento
+
+### Validação do Bloco I
 
 ```powershell
 python scripts\validar_bloco_i.py --diretorio-pdfs "C:\caminho\das\fichas"
 ```
 
-Os resultados são gravados em `relatorios\validacao_bloco_i.json` e
-`relatorios\validacao_bloco_i.md`. O Bloco I somente é aprovado quando não
-há erros de execução, não há valores incorretos aceitos automaticamente e a
-taxa total de acerto é de pelo menos 90%.
+Os resultados são gravados na pasta `relatorios`.
 
-## Adaptação do classificador de dígitos
-
-As três fichas `DO- Teste 1/2/3` são reservadas exclusivamente para validação
-e a API impede que elas sejam adicionadas ao treinamento.
-
-Para cada nova ficha preenchida por outra pessoa:
-
-1. Abra `POST /teste/dataset/digitos`, informe os valores verdadeiros dos
-   campos preenchidos e confira visualmente cada célula e seu rótulo.
-   Se alguma célula estiver cortada, informe-a em `ignorar_posicoes` usando,
-   por exemplo, `cartaoSus:7,cartaoSus:9` e gere a prévia novamente.
-2. Se a separação estiver correta, repita os mesmos dados em
-   `POST /dataset/digitos/adicionar`, inclusive as posições ignoradas.
-3. Consulte `GET /dataset/digitos/resumo`. O treino inicial é liberado com
-   pelo menos três documentos e cinco exemplos de cada algarismo.
-
-Quando o dataset estiver pronto, execute:
+### Treinamento do classificador de dígitos
 
 ```powershell
 python scripts\treinar_digitos_formulario.py
 ```
 
-O treino separa documentos inteiros para o teste. O modelo adaptado somente
-é ativado se atingir a acurácia mínima nesse documento não visto. Depois,
-reinicie a API e execute novamente `python scripts\validar_bloco_i.py`.
+Os arquivos de amostras e o manifesto são dados experimentais locais e não são enviados ao Git. As fichas reservadas à validação não devem ser utilizadas no treinamento.
 
-## Bloco II - Residência
+Mais informações estão em:
 
-O Bloco II usa a mesma página alinhada e a mesma grade interna nas versões
-oficial e epidemiológica da DO. Ele possui nove campos mapeados.
+- [`docs/PLANO_VALIDACAO_TCC.md`](docs/PLANO_VALIDACAO_TCC.md);
+- [`docs/STATUS_E_PROXIMOS_PASSOS.md`](docs/STATUS_E_PROXIMOS_PASSOS.md).
 
-Rotas de conferência:
+## Ordem para executar o sistema completo
 
-- `GET /configuracao/bloco-ii/campos`: catálogo, tipo de conteúdo e método.
-- `POST /teste/bloco-ii/mapeado`: mapa visual completo do Bloco II.
-- `POST /teste/bloco-ii/campo/{campo}`: recorte visual individual.
-- `POST /teste/extracao/bloco-ii/{campo}/resultado`: sugestão de um campo.
-- `POST /extrair/bloco-ii`: extração inicial dos nove campos.
+Abra três terminais e inicie:
 
-Na versão `bloco-ii-v2`, somente leituras que passam pelas proteções do campo
-podem aparecer como sugestão. Textos livres permanecem como leitura bruta,
-municípios exigem similaridade mínima de 0,75 e códigos municipais precisam
-ter confiança mínima e existir na base do IBGE. Nenhum resultado preenchido
-é armazenado automaticamente antes da revisão humana.
+1. este serviço OCR na porta `8001`;
+2. o backend na porta `8080`;
+3. o frontend na porta informada pelo Vite, normalmente `5173`.
 
-## Bloco III - Ocorrência
+## Problemas comuns
 
-O Bloco III compartilha a mesma grade interna entre as versões oficial e
-epidemiológica da DO. Nesta etapa inicial, seus doze campos estão catalogados
-e disponíveis para conferência visual antes da implementação dos leitores.
+### `ModuleNotFoundError`
 
-- `GET /configuracao/bloco-iii/campos`: catálogo, conteúdo e método planejado.
-- `POST /teste/bloco-iii/mapeado`: mapa visual completo do Bloco III.
-- `POST /teste/bloco-iii/campo/{campo}`: recorte visual individual.
-- `POST /teste/extracao/bloco-iii/{campo}/resultado`: resultado protegido de
-  um campo.
-- `POST /extrair/bloco-iii`: extração integrada dos doze campos.
+O ambiente virtual pode não estar ativo ou as dependências podem estar incompletas:
 
-Na versão `bloco-iii-v2`, marcações com confiança suficiente podem ser
-confirmadas automaticamente. Textos livres permanecem como leitura bruta;
-CEP, CNES e código IBGE usam limites de confiança; campos vazios não são
-enviados para reconhecimento. Município e UF também são conferidos em
-conjunto usando a base do IBGE.
+```powershell
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
 
-## Bloco IV - Fetal ou menor de 1 ano
+### O processo mostra `KeyboardInterrupt`
 
-O Bloco IV possui doze dados mapeados, correspondentes aos campos 27 a 36
-da DO. Como esse bloco só deve ser preenchido em óbitos fetais ou de menores
-de 1 ano, a extração começa por uma verificação de aplicabilidade.
+Isso normalmente significa que `Ctrl + C` foi pressionado durante o carregamento. Inicie novamente sem `--reload` e aguarde a mensagem `Application startup complete`.
 
-- `GET /configuracao/bloco-iv/campos`: catálogo e métodos planejados.
-- `POST /teste/bloco-iv/mapeado`: mapa visual completo do Bloco IV.
-- `POST /teste/bloco-iv/campo/{campo}`: recorte visual individual.
-- `POST /teste/extracao/bloco-iv/{campo}/resultado`: resultado protegido de
-  um campo.
-- `POST /extrair/bloco-iv`: verificação condicional e extração integrada.
+### O endpoint `/health` informa erro no Tesseract
 
-Na versão `bloco-iv-v1`, um óbito fetal ativa o bloco diretamente. Para
-óbitos não fetais, idade, datas e evidência real de preenchimento são
-cruzadas para contemplar menores de 1 ano. Quando a pessoa é adulta e o
-bloco está vazio, os doze campos retornam `naoAplicavel: true`, sem executar
-OCR e sem criar revisões ou sugestões falsas. Enquanto não houver fichas de
-teste específicas para esse bloco, toda leitura de um campo aplicável fica
-protegida por revisão humana.
+Confirme se o executável está em `C:\Program Files\Tesseract-OCR\tesseract.exe` e se o idioma `por` foi instalado.
 
-## Bloco V - Condições e causas do óbito
+### O Gemini retorna erro 503
 
-O Bloco V possui dezoito recortes: três grupos de marcação, as quatro linhas
-de causas da Parte I, a linha da Parte II e os respectivos campos de tempo e
-CID. A grade é compartilhada pelas versões oficial e epidemiológica da DO.
+O provedor está temporariamente indisponível. A aplicação tenta os modelos configurados em `GEMINI_FALLBACK_MODELS`; se todos falharem e `EPINOTIFY_IA_FALLBACK_LOCAL=true`, utiliza o OCR local. O documento pode ser reprocessado posteriormente.
 
-- `GET /configuracao/bloco-v/campos`: catálogo e métodos planejados.
-- `POST /teste/bloco-v/mapeado`: mapa visual completo do Bloco V.
-- `POST /teste/bloco-v/campo/{campo}`: recorte visual individual.
-- `POST /teste/extracao/bloco-v/{campo}/resultado`: resultado protegido de
-  um campo.
-- `POST /extrair/bloco-v`: extração integrada e causas estruturadas.
+### O resultado parece ter vindo do OCR antigo
 
-Na versão `bloco-v-v1`, os campos vazios são filtrados antes do HTR e nenhuma
-causa, duração ou CID é confirmada automaticamente. Leituras existentes são
-devolvidas apenas como sugestão para revisão humana. O campo sobre óbito de
-mulher em idade fértil é marcado como não aplicável quando o sexo masculino
-foi identificado no Bloco I; nos demais casos, a aplicabilidade permanece
-explícita no resultado para conferência.
+Confira `processamento.provedor` na resposta. Verifique também se o `.env` contém `EPINOTIFY_EXTRACAO_MODE=ia` e reinicie a API após alterar o arquivo.
 
-## Bloco VI - Médico
+### A primeira execução demora
 
-O Bloco VI possui sete campos mapeados: nome do médico, CRM, categoria do
-médico atestante, município/UF do SVO ou IML, meio de contato, data do
-atestado e assinatura.
+O carregamento inicial dos modelos locais e das bibliotecas de aprendizado de máquina pode levar algum tempo. O processamento completo também varia conforme CPU, conexão e provedor.
 
-- `GET /configuracao/bloco-vi/campos`: catálogo e métodos planejados.
-- `POST /teste/bloco-vi/mapeado`: mapa visual completo do Bloco VI.
-- `POST /teste/bloco-vi/campo/{campo}`: recorte visual individual.
-- `POST /teste/extracao/bloco-vi/{campo}/resultado`: resultado protegido de
-  um campo.
-- `POST /extrair/bloco-vi`: extração integrada dos sete campos.
+### O backend não consegue acessar a API
 
-Na versão `bloco-vi-v1`, textos, CRM e data permanecem sob revisão humana.
-O campo 43 informa presença de marcação sem confirmar automaticamente a
-categoria quando a qualidade do escaneamento não permite separá-la com
-segurança. A assinatura é tratada somente como presença de tinta: sua
-autenticidade e a identidade do assinante não são verificadas pelo sistema.
+Abra `http://127.0.0.1:8001/health`. Se funcionar, confirme que o backend usa `OCR_BASE_URL=http://127.0.0.1:8001`.
 
-## Bloco VII - Causas externas
+## Privacidade, custos e limitações
 
-O Bloco VII possui dez saídas estruturadas: quatro grupos de marcação,
-descrição sumária do evento e cinco partes do endereço do acidente ou da
-violência. A grade é compartilhada pelas versões oficial e epidemiológica.
+- não versione o arquivo `.env`;
+- não inclua chaves de API em código, prints, commits ou relatórios;
+- utilize somente fichas fictícias no protótipo;
+- Gemini e OpenAI são serviços externos, sujeitos a termos, cotas, disponibilidade e possível cobrança;
+- o modo multimodal foi utilizado para tornar o protótipo funcional, mas não substitui os controles necessários para uma implantação institucional;
+- a proposta de evolução inclui treinamento do OCR local com base autorizada e governança adequada;
+- nenhuma leitura deve ser considerada definitiva sem conferência humana;
+- para produção são necessários autenticação, autorização, criptografia, auditoria, retenção e descarte seguro.
 
-- `GET /configuracao/bloco-vii/campos`: catálogo e métodos planejados.
-- `POST /teste/bloco-vii/mapeado`: mapa visual completo do Bloco VII.
-- `POST /teste/bloco-vii/campo/{campo}`: recorte visual individual.
-- `POST /teste/extracao/bloco-vii/{campo}/resultado`: resultado protegido de
-  um campo.
-- `POST /extrair/bloco-vii`: aplicabilidade e extração integrada.
+## Repositórios relacionados
 
-Na versão `bloco-vii-v1`, caixas só são confirmadas automaticamente quando
-há tinta no centro de uma opção e separação suficiente em relação às demais.
-Grades incompletas ou ambíguas ficam para revisão. Textos e componentes do
-endereço nunca são confirmados automaticamente, e uma ficha sem evidência
-de preenchimento retorna o bloco como não aplicável, sem criar dados falsos.
+- [EpiNotify — Backend](https://github.com/marceloteclas/Epinotify--Beckend--TCC)
+- [EpiNotify — Frontend](https://github.com/marceloteclas/Epinotify--Frontend--TCC)
 
-## Bloco VIII - Cartório
+## Contexto acadêmico
 
-O Bloco VIII possui cinco saídas estruturadas: nome e código do cartório,
-número do registro, data do registro e UF. Esse bloco é de preenchimento do
-Oficial do Registro Civil e pode estar vazio nas vias ainda não registradas.
-
-- `GET /configuracao/bloco-viii/campos`: catálogo e métodos planejados.
-- `POST /teste/bloco-viii/mapeado`: mapa visual completo do Bloco VIII.
-- `POST /teste/bloco-viii/campo/{campo}`: recorte visual individual.
-- `POST /teste/extracao/bloco-viii/{campo}/resultado`: resultado protegido
-  de um campo.
-- `POST /extrair/bloco-viii`: aplicabilidade e extração integrada.
-
-Na versão `bloco-viii-v1`, nenhum conteúdo é confirmado automaticamente.
-Textos, códigos, data e UF podem gerar apenas sugestões para revisão. Quando
-não há evidência de tinta nos cinco campos, a API retorna o bloco como não
-preenchido sem criar dados falsos.
-
-## Bloco IX - Localidade sem médico
-
-O Bloco IX possui três saídas: Declarante, Testemunha A e Testemunha B. Ele
-é utilizado quando o óbito ocorre em localidade sem médico e o preenchimento
-fica a cargo do Cartório de Registro Civil com duas testemunhas.
-
-- `GET /configuracao/bloco-ix/campos`: catálogo e métodos planejados.
-- `POST /teste/bloco-ix/mapeado`: mapa visual completo do Bloco IX.
-- `POST /teste/bloco-ix/campo/{campo}`: recorte visual individual.
-- `POST /teste/extracao/bloco-ix/{campo}/resultado`: resultado protegido de
-  um campo.
-- `POST /extrair/bloco-ix`: aplicabilidade, completude e extração integrada.
-
-Na versão `bloco-ix-v1`, o Declarante é tratado apenas como presença de
-identificação ou assinatura. Os nomes das testemunhas recebem leitura HTR
-auxiliar, sempre com revisão. Se algum dos três campos estiver preenchido,
-mas os demais estiverem ausentes, a API sinaliza o bloco como incompleto.
+Este serviço demonstra e compara abordagens de OCR local e inteligência artificial multimodal na extração de informações de uma Declaração de Óbito. Os resultados da avaliação são experimentais e não podem ser generalizados para todos os formulários ou estilos de escrita.
