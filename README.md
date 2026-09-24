@@ -1,6 +1,6 @@
 # EpiNotify — Serviço OCR e IA
 
-Serviço de processamento de documentos do protótipo **EpiNotify**, desenvolvido como Trabalho de Conclusão de Curso. A API recebe uma Declaração de Óbito (DO) em PDF, JPEG ou PNG e devolve uma estrutura com os Blocos I a IX, valores sugeridos, campos vazios, alertas e informações para revisão humana.
+Serviço de processamento de documentos do protótipo **EpiNotify**, desenvolvido como Trabalho de Conclusão de Curso de Análise e Desenvolvimento de Sistema, realizado pelo aluno Marcelo de Jesus. A API recebe uma Declaração de Óbito (DO) em PDF, JPEG ou PNG e devolve uma estrutura com os Blocos I a IX, valores sugeridos, campos vazios, alertas e informações para revisão humana.
 
 > **Importante:** este é um protótipo acadêmico. Utilize somente documentos com dados fictícios. O envio de documentos reais a serviços externos deve respeitar autorização institucional, base legal, contratos, segurança da informação e LGPD.
 
